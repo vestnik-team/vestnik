@@ -4,7 +4,8 @@ set -eu
 # List repository plugins as category/directory.
 set -- \
     generic/vestnikExample \
-    generic/vestnikDeadlines
+    generic/vestnikDeadlines \
+    generic/vestnikTags
 
 fail() {
     printf '%s\n' "$1" >&2
