@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+python-multipart
+redis
+rq
+pydantic-settings
