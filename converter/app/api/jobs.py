@@ -30,7 +30,18 @@ ALLOWED_EXTENSIONS = {".docx", ".tex"}
     response_model_exclude_none=True,
     status_code=status.HTTP_202_ACCEPTED,
 )
-def create_job(file: UploadFile = File(...), publication: str | None = Form(None)):
+def create_job(
+    file: UploadFile = File(...),
+    publication: str = Form(
+        "",
+        description=(
+            "Для черновика оставьте поле пустым. Для журнальной нумерации "
+            'передайте JSON, например {"year":2026,"volume":24,"issue":3,"first_page":15}. '
+            "Можно также указать last_page и doi."
+        ),
+        json_schema_extra={"example": ""},
+    ),
+):
     extension = Path(file.filename or "").suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
@@ -40,13 +51,16 @@ def create_job(file: UploadFile = File(...), publication: str | None = Form(None
         )
 
     publication_data = None
-    if publication is not None:
+    if publication.strip():
         if extension != ".docx":
             raise HTTPException(status_code=400, detail="Данные выпуска поддерживаются только для DOCX")
         try:
             publication_data = PublicationDetails.model_validate_json(publication).model_dump()
         except ValidationError as error:
-            raise HTTPException(status_code=422, detail="Некорректные данные выпуска в поле publication") from error
+            raise HTTPException(
+                status_code=422,
+                detail="Оставьте publication пустым для черновика или передайте JSON с данными выпуска",
+            ) from error
 
     job_id = str(uuid.uuid4())
     file_path = (UPLOAD_DIR / f"{job_id}{extension}").resolve()
