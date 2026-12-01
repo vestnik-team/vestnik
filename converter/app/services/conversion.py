@@ -1,7 +1,10 @@
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from app.config import settings
 
@@ -9,51 +12,73 @@ from app.config import settings
 STORAGE_DIR = Path(settings.storage_dir).resolve()
 RESULTS_DIR = STORAGE_DIR / "results"
 TIMEOUT_SECONDS = 180
+JOB_TIMEOUT_SECONDS = 3 * TIMEOUT_SECONDS + 60
+RESULT_FILES = ("article.tex", "article.pdf", "log.txt")
+
+
+class ConversionError(RuntimeError):
+    """Ошибка конвертации с сообщением, которое можно показать клиенту."""
+
+
+def build_result_archive(result_dir: Path, *, include_media: bool) -> Path:
+    """Публикует ZIP атомарно, сохраняя относительные пути к изображениям."""
+    files = [result_dir / name for name in RESULT_FILES]
+    for path in files:
+        if path.is_symlink() or not path.is_file():
+            raise FileNotFoundError(path.name)
+
+    media_dir = result_dir / "media"
+    if include_media and media_dir.is_dir() and not media_dir.is_symlink():
+        files.extend(
+            path for path in sorted(media_dir.rglob("*"))
+            if not path.is_symlink() and path.is_file()
+        )
+
+    archive_path = result_dir / "article.zip"
+    with TemporaryDirectory(dir=result_dir) as temp_dir:
+        temp_archive = Path(temp_dir) / archive_path.name
+        with ZipFile(temp_archive, "w", compression=ZIP_DEFLATED) as archive:
+            for path in files:
+                archive.write(path, path.relative_to(result_dir).as_posix())
+        temp_archive.replace(archive_path)
+    return archive_path
 
 
 def run_command(
     command: list[str],
     log_file: Path,
     cwd: Path,
+    env: dict[str, str] | None = None,
 ) -> None:
     """Выполняет внешнюю команду и записывает вывод в лог."""
     with log_file.open("a", encoding="utf-8") as log:
         log.write(f"\n$ {' '.join(command)}\n")
         log.write(f"Working directory: {cwd}\n")
+        log.flush()
 
         try:
             result = subprocess.run(
                 command,
                 cwd=cwd,
-                stdout=subprocess.PIPE,
+                env=env,
+                stdout=log,
                 stderr=subprocess.STDOUT,
-                text=True,
                 timeout=TIMEOUT_SECONDS,
                 check=False,
             )
-        except subprocess.TimeoutExpired:
+        except subprocess.TimeoutExpired as error:
             log.write("ERROR: command timed out\n")
-            raise RuntimeError("Превышено время выполнения команды")
-
-        log.write(result.stdout or "")
+            raise ConversionError(f"Превышено время выполнения {command[0]}") from error
 
         if result.returncode != 0:
-            raise RuntimeError(
-                f"Команда завершилась с кодом {result.returncode}"
-            )
+            raise ConversionError(f"{command[0]} не смог обработать документ (код {result.returncode})")
 
 
 def convert_document(job_id: str, file_path: str) -> dict:
     """Преобразует DOCX или TEX в LaTeX и PDF."""
     source = Path(file_path).resolve()
 
-    if not source.is_file():
-        raise FileNotFoundError(f"Файл не найден: {source}")
-
     extension = source.suffix.lower()
-
-    if extension not in {".docx", ".tex"}:
-        raise ValueError("Поддерживаются только DOCX и TEX")
 
     result_dir = RESULTS_DIR / job_id
     result_dir.mkdir(parents=True, exist_ok=True)
@@ -68,6 +93,11 @@ def convert_document(job_id: str, file_path: str) -> dict:
     )
 
     try:
+        if not source.is_file():
+            raise FileNotFoundError(f"Файл не найден: {source}")
+        if extension not in {".docx", ".tex"}:
+            raise ValueError("Поддерживаются только DOCX и TEX")
+
         if extension == ".docx":
             run_command(
                 [
@@ -92,6 +122,7 @@ def convert_document(job_id: str, file_path: str) -> dict:
             shutil.copy2(source, tex_file)
 
         # Два прохода XeLaTeX нужны для разрешения ссылок и нумерации.
+        tex_env = {**os.environ, "openin_any": "p", "openout_any": "p"}
         for _ in range(2):
             run_command(
                 [
@@ -105,17 +136,20 @@ def convert_document(job_id: str, file_path: str) -> dict:
                 ],
                 log_file,
                 cwd=result_dir,
+                env=tex_env,
             )
 
         if not pdf_file.is_file():
-            raise RuntimeError("XeLaTeX не создал PDF")
+            raise ConversionError("XeLaTeX не создал PDF")
 
+        archive_path = build_result_archive(result_dir, include_media=extension == ".docx")
         return {
             "job_id": job_id,
             "status": "done",
             "tex_path": str(tex_file),
             "pdf_path": str(pdf_file),
             "log_path": str(log_file),
+            "archive_path": str(archive_path),
         }
 
     except Exception as error:

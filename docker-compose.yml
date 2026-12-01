@@ -1,5 +1,8 @@
 name: vestnik-team-ojs
 
+include:
+  - ./converter/docker-compose.yml
+
 services:
   db:
     image: mariadb:10.11

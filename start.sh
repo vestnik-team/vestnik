@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-docker compose up -d
+docker compose up -d --build
 url=$(docker compose exec -T ojs printenv OJS_BASE_URL)
 printf 'Ожидаем ответа OJS'
 attempt=0

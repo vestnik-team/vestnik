@@ -13,3 +13,4 @@ class JobStatus(str, Enum):
 class JobResponse(BaseModel):
     jobId: str
     status: JobStatus
+    error: str | None = None
