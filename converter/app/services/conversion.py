@@ -7,13 +7,15 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from app.config import settings
+from app.services.docx import DocxContentError, prepare_docx_ast
 
 
 STORAGE_DIR = Path(settings.storage_dir).resolve()
 RESULTS_DIR = STORAGE_DIR / "results"
 TIMEOUT_SECONDS = 180
-JOB_TIMEOUT_SECONDS = 3 * TIMEOUT_SECONDS + 60
+JOB_TIMEOUT_SECONDS = 4 * TIMEOUT_SECONDS + 60
 RESULT_FILES = ("article.tex", "article.pdf", "log.txt")
+MANUSCRIPT_HEADER = Path(__file__).with_name("manuscript-header.tex")
 
 
 class ConversionError(RuntimeError):
@@ -99,25 +101,46 @@ def convert_document(job_id: str, file_path: str) -> dict:
             raise ValueError("Поддерживаются только DOCX и TEX")
 
         if extension == ".docx":
-            run_command(
-                [
-                    "pandoc",
-                    str(source),
-                    "--from=docx",
-                    "--to=latex",
-                    "--standalone",
-                    "--extract-media=media",
-                    "--output=article.tex",
-                    "-V",
-                    "mainfont=DejaVu Serif",
-                    "-V",
-                    "sansfont=DejaVu Sans",
-                    "-V",
-                    "monofont=DejaVu Sans Mono",
-                ],
-                log_file,
-                cwd=result_dir,
-            )
+            with TemporaryDirectory(dir=result_dir) as temp_dir:
+                ast_path = Path(temp_dir) / "article.json"
+                run_command(
+                    [
+                        "pandoc",
+                        str(source),
+                        "--from=docx",
+                        "--to=json",
+                        "--extract-media=media",
+                        f"--output={ast_path}",
+                    ],
+                    log_file,
+                    cwd=result_dir,
+                )
+                try:
+                    language = prepare_docx_ast(source, ast_path, log_file, result_dir)
+                except DocxContentError as error:
+                    raise ConversionError(str(error)) from error
+                run_command(
+                    [
+                        "pandoc",
+                        str(ast_path),
+                        "--from=json",
+                        "--to=latex",
+                        "--standalone",
+                        "--output=article.tex",
+                        f"--include-in-header={MANUSCRIPT_HEADER}",
+                        f"--metadata=lang:{language}",
+                        "--variable=papersize:a4",
+                        "--variable=fontsize:11pt",
+                        "--variable=geometry:margin=2.54cm",
+                        "--variable=indent:true",
+                        "--variable=mainfont:Liberation Serif",
+                        "--variable=sansfont:Liberation Sans",
+                        "--variable=monofont:DejaVu Sans Mono",
+                        "--variable=mathfont:Latin Modern Math",
+                    ],
+                    log_file,
+                    cwd=result_dir,
+                )
         else:
             shutil.copy2(source, tex_file)
 
