@@ -218,7 +218,7 @@ article-<jobId>.zip
 Для запуска вместе с OJS заполните корневой `.env` по [инструкции проекта](../README.md) и из корня выполните:
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 В общей сети Compose OJS обращается к конвертеру по `http://converter-api:8000`. На хосте API доступен по `http://127.0.0.1:8000`. Если порт занят, задайте `CONVERTER_PORT` в `.env` или переменных оболочки.
@@ -227,7 +227,7 @@ docker compose up -d --build
 
 ```bash
 cd converter
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 В составе Docker Compose запускаются три сервиса:
@@ -276,10 +276,12 @@ docker compose down
 
 ```bash
 export CONVERTER_PORT=18000
-docker compose -p vestnik-converter-test -f converter/docker-compose.yml up -d --build
+docker compose -p vestnik-converter-test -f converter/docker-compose.yml up -d --build --wait
 base=http://127.0.0.1:18000
 curl -fsS "$base/health"
 ```
+
+Флаг `--wait` ждёт готовности API. Если контейнер запущен без него, дождитесь ответа `{"status":"ok"}` от `/health` перед отправкой файла.
 
 Укажите путь к тестовому DOCX или одиночному TEX и отправьте файл. В ответе будет `status: queued` и `jobId`.
 

@@ -32,6 +32,12 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--noproxy", "*", "http://127.0.0.1:8000/health"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
 
   worker:
