@@ -1,0 +1,118 @@
+% Макет опубликованных статей «Вестника НГУ. Серия: Информационные технологии».
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{needspace}
+\IfFontExistsTF{AG Fatum}{\newfontfamily\vestnikSans[Scale=1]{AG Fatum}}{%
+  \newfontfamily\vestnikSans[Scale=1]{Liberation Sans}}
+\titleformat{\section}[block]{\centering\bfseries\fontsize{12}{14}\selectfont}{}{0pt}{}
+\titleformat{\subsection}[block]{\centering\bfseries\fontsize{11}{13}\selectfont}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{5pt}
+\setlength{\parindent}{20pt}
+\renewcommand{\footnoterule}{\kern-3pt\hrule width 50pt height 0.4pt\kern2.6pt}
+
+\newcounter{vestnikfirstpage}
+\setcounter{vestnikfirstpage}{1}
+\newcommand{\vestnikyear}{}
+\newcommand{\vestnikissueRU}{}
+\newcommand{\vestnikissueEN}{}
+\newcommand{\vestnikauthors}{}
+\newcommand{\vestnikshorttitle}{}
+\newcommand{\vestnikcopyrightlift}{30pt}
+\newcommand{\vestnikIssue}[4]{%
+  \renewcommand{\vestnikyear}{#1}%
+  \renewcommand{\vestnikissueRU}{.\space #1. Том~#2, №~#3}%
+  \renewcommand{\vestnikissueEN}{,\space #1, vol.~#2, no.~#3}%
+  \setcounter{page}{#4}\setcounter{vestnikfirstpage}{#4}%
+}
+\newcommand{\vestnikMarks}[2]{%
+  \renewcommand{\vestnikauthors}{#1}%
+  \renewcommand{\vestnikshorttitle}{#2}%
+  \thispagestyle{vestnikfirst}%
+}
+\newcommand{\vestnikNextLanguage}{%
+  \par\ifnum\value{page}=\value{vestnikfirstpage}\newpage\fi
+}
+\newcommand{\vestnikFooterText}{%
+  \vestnikSans\fontsize{7}{8.5}\selectfont
+  ISSN 1818-7900 (Print). ISSN 2410-0420 (Online)\\
+  Вестник НГУ. Серия: Информационные технологии\vestnikissueRU\\
+  Vestnik NSU. Series: Information Technologies\vestnikissueEN
+}
+\newcommand{\vestnikFooter}[1]{%
+  \parbox[t]{\textwidth}{#1\vestnikFooterText}%
+}
+\newcommand{\vestnikFirstFooter}{%
+  \parbox[t]{\textwidth}{%
+    \noindent
+    \ifx\vestnikyear\empty\else
+      \makebox[0pt][l]{\raisebox{\vestnikcopyrightlift}[0pt][0pt]{%
+        \vestnikSans\fontsize{9}{11}\selectfont © \vestnikauthors, \vestnikyear}}%
+    \fi
+    \ifodd\value{page}\vestnikFooter{\raggedleft}\else\vestnikFooter{\raggedright}\fi
+  }%
+}
+\newcommand{\vestnikHead}[1]{\vestnikSans\fontsize{9}{11}\selectfont #1}
+\fancypagestyle{vestnik}{%
+  \fancyhf{}%
+  \fancyhead[LE,RO]{\vestnikHead{\thepage}}%
+  \fancyhead[CE]{\vestnikHead{\vestnikauthors}}%
+  \fancyhead[CO]{\vestnikHead{\vestnikshorttitle}}%
+  \fancyfoot[CE]{\vestnikFooter{\raggedright}}%
+  \fancyfoot[CO]{\vestnikFooter{\raggedleft}}%
+  \renewcommand{\headrulewidth}{0.7pt}%
+}
+\fancypagestyle{vestnikfirst}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\vestnikFirstFooter}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+\pagestyle{vestnik}
+\raggedbottom
+
+\newenvironment{vestnikIdentification}{%
+  \par\vspace*{20pt}\begingroup\raggedright\parindent=0pt\parskip=0pt
+}{\par\endgroup}
+\newenvironment{vestnikTitle}{%
+  \par\addvspace{24pt}\begingroup\centering\bfseries\fontsize{14}{16.8}\selectfont
+  \leftskip=16pt plus 1fil\rightskip=16pt plus 1fil
+  \parindent=0pt\parskip=0pt
+}{\par\endgroup\par\nopagebreak[4]}
+\newenvironment{vestnikAuthors}{%
+  \par\addvspace{11pt}\begingroup\centering\bfseries\fontsize{12}{14}\selectfont
+  \parindent=0pt\parskip=0pt
+}{\par\endgroup\par\nopagebreak[4]}
+\newenvironment{vestnikAffiliations}{%
+  \par\addvspace{11pt}\begingroup\centering\fontsize{9}{11}\selectfont
+  \parindent=0pt\parskip=0pt
+}{\par\endgroup}
+\newenvironment{vestnikSummary}{%
+  \par\addvspace{15pt}\begingroup\fontsize{9}{11}\selectfont\parindent=0pt\parskip=0pt
+}{\par\endgroup}
+\newenvironment{vestnikSummaryLabel}{%
+  \par\addvspace{5pt}\begingroup\itshape\let\emph\textit
+}{\par\endgroup\par\nopagebreak[4]}
+\newenvironment{vestnikSummaryText}{%
+  \par\begingroup\leftskip=14pt
+}{\par\endgroup}
+\newenvironment{vestnikCentered}{%
+  \par\begingroup\centering\parindent=0pt
+}{\par\endgroup}
+\newenvironment{vestnikSection}{%
+  \par\addvspace{14pt}\begingroup\centering\bfseries\fontsize{12}{14}\selectfont
+  \parindent=0pt
+}{\par\endgroup\par\nopagebreak[4]\vspace{8pt}}
+\newenvironment{vestnikFigure}{%
+  \par\addvspace{10pt}\begin{samepage}\centering\fontsize{9}{11}\selectfont
+  \parindent=0pt\parskip=3pt
+  \let\vestnikImage\includegraphics
+  \RenewDocumentCommand{\includegraphics}{O{} m}{%
+    \adjustbox{max width=\linewidth}{\vestnikImage[##1]{##2}}}%
+}{\par\end{samepage}\addvspace{8pt}}
+\newenvironment{vestnikTableLabel}{%
+  \par\begingroup\raggedleft\fontsize{9}{11}\selectfont
+  \parindent=0pt\parskip=0pt
+}{\par\endgroup\par\nopagebreak[4]}
+\newenvironment{vestnikTableTitle}{%
+  \par\begingroup\centering\fontsize{9}{11}\selectfont\parindent=0pt
+}{\par\endgroup\par\nopagebreak[4]}

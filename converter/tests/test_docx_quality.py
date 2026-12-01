@@ -5,12 +5,14 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from PIL import Image
 
+from app.models import PublicationDetails
 from app.services import conversion
-from app.services.docx import prepare_docx_ast
+from app.services.docx import WORD_NS, prepare_docx_ast
 
 
 class DocxQualityTest(unittest.TestCase):
@@ -89,12 +91,88 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
             ast = root / "article.json"
             log = root / "log.txt"
             ast.write_text(json.dumps({"blocks": []}), encoding="utf-8")
-            self.assertEqual(prepare_docx_ast(source, ast, log, root), "ru-RU")
+            self.assertEqual(prepare_docx_ast(source, ast, log, root), ("ru-RU", False))
             warnings = log.read_text(encoding="utf-8")
             self.assertIn("Количество формул различается", warnings)
             self.assertIn("корни", warnings)
             self.assertIn("матрицы", warnings)
             self.assertIn("Возможно пропущен рисунок", warnings)
+
+    def test_journal_layout_uses_word_structure_and_explicit_issue_data(self):
+        markdown = """
+[Исправления вносить в данный файл, изменения выделять цветом]{.mark}
+
+Научная статья
+
+УДК 004.912
+
+DOI 10.25205/1818-7900-2026-24-3-хх-хх
+
+**Заголовок статьи**
+
+**Иван Иванович Петров^1^**
+
+*Аннотация*
+
+Текст аннотации со сноской.[^note]
+
+*Для цитирования*
+
+Петров И. И. Заголовок статьи. С. xx–xx. DOI 10.25205/1818-7900-2026-24-3-хх-хх
+
+**Article title**
+
+**Ivan I. Petrov^1^, Jane Doe^2^**
+
+*Abstract*
+
+Abstract text.
+
+# Введение
+
+Основной текст.
+
+[^note]: Текст сноски.
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.docx"
+            subprocess.run(["pandoc", "-o", str(source)], input=markdown.encode(), check=True)
+            prepared = root / "aligned.docx"
+            word = f"{{{WORD_NS}}}"
+            # Эмулируем выравнивание заголовка и авторов в Word.
+            with ZipFile(source) as original, ZipFile(prepared, "w") as aligned:
+                xml = original.read("word/document.xml")
+                for _, (prefix, namespace) in ElementTree.iterparse(io.BytesIO(xml), events=("start-ns",)):
+                    ElementTree.register_namespace(prefix, namespace)
+                document = ElementTree.fromstring(xml)
+                for paragraph in document.iter(word + "p"):
+                    text = "".join(item.text or "" for item in paragraph.iter(word + "t"))
+                    if text.startswith(("Заголовок статьи", "Иван Иванович", "Article title", "Ivan I.")):
+                        properties = paragraph.find(word + "pPr")
+                        if properties is None:
+                            properties = ElementTree.Element(word + "pPr")
+                            paragraph.insert(0, properties)
+                        ElementTree.SubElement(properties, word + "jc", {word + "val": "center"})
+                for name in original.namelist():
+                    content = ElementTree.tostring(document) if name == "word/document.xml" else original.read(name)
+                    aligned.writestr(name, content)
+
+            details = PublicationDetails(
+                year=2026, volume=24, issue=3, first_page=15, last_page=28,
+                doi="10.25205/1818-7900-2026-24-3-15-28",
+            )
+            with patch.object(conversion, "RESULTS_DIR", root / "results"):
+                result = conversion.convert_document("journal", str(prepared), details)
+            tex = Path(result["tex_path"]).read_text(encoding="utf-8")
+            self.assertTrue(Path(result["pdf_path"]).read_bytes().startswith(b"%PDF-"))
+            self.assertIn(r"\vestnikIssue{2026}{24}{3}{15}", tex)
+            self.assertIn(r"\vestnikMarks{Петров И. И.}{Заголовок статьи}", tex)
+            self.assertIn(r"\vestnikNextLanguage", tex.split(r"\begin{document}", 1)[1])
+            self.assertIn(details.doi, tex)
+            self.assertNotIn("хх-хх", tex)
+            self.assertNotIn("Исправления вносить", tex)
+            self.assertNotIn("Missing character:", Path(result["log_path"]).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

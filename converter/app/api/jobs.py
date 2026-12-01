@@ -2,14 +2,15 @@ import logging
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import FileResponse
+from pydantic import ValidationError
 from redis.exceptions import RedisError
 from rq.exceptions import NoSuchJobError
 from rq.job import Job
 
 from app.config import settings
-from app.models import JobResponse, JobStatus
+from app.models import JobResponse, JobStatus, PublicationDetails
 from app.queue import job_queue
 from app.services.conversion import JOB_TIMEOUT_SECONDS, RESULTS_DIR, build_result_archive
 from app.worker.tasks import process_conversion
@@ -29,7 +30,7 @@ ALLOWED_EXTENSIONS = {".docx", ".tex"}
     response_model_exclude_none=True,
     status_code=status.HTTP_202_ACCEPTED,
 )
-def create_job(file: UploadFile = File(...)):
+def create_job(file: UploadFile = File(...), publication: str | None = Form(None)):
     extension = Path(file.filename or "").suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
@@ -37,6 +38,15 @@ def create_job(file: UploadFile = File(...)):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Поддерживаются только файлы DOCX и TEX",
         )
+
+    publication_data = None
+    if publication is not None:
+        if extension != ".docx":
+            raise HTTPException(status_code=400, detail="Данные выпуска поддерживаются только для DOCX")
+        try:
+            publication_data = PublicationDetails.model_validate_json(publication).model_dump()
+        except ValidationError as error:
+            raise HTTPException(status_code=422, detail="Некорректные данные выпуска в поле publication") from error
 
     job_id = str(uuid.uuid4())
     file_path = (UPLOAD_DIR / f"{job_id}{extension}").resolve()
@@ -81,6 +91,7 @@ def create_job(file: UploadFile = File(...)):
             job_timeout=JOB_TIMEOUT_SECONDS,
             result_ttl=settings.job_retention_seconds,
             failure_ttl=settings.job_retention_seconds,
+            publication_data=publication_data,
         )
     except RedisError as error:
         # При потере ответа Redis задание могло успеть попасть в очередь.

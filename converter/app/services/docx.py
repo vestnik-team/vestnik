@@ -5,6 +5,8 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
+from app.models import PublicationDetails
+from app.services.journal import apply_journal_layout
 
 WORD_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -46,7 +48,10 @@ def pandoc_nodes(value):
             yield from pandoc_nodes(child)
 
 
-def prepare_docx_ast(source: Path, ast_path: Path, log_file: Path, result_dir: Path) -> str:
+def prepare_docx_ast(
+    source: Path, ast_path: Path, log_file: Path, result_dir: Path,
+    publication: PublicationDetails | None = None,
+) -> tuple[str, bool]:
     """Готовит рисунки для XeLaTeX и отмечает возможные потери формул."""
     ast = json.loads(ast_path.read_text(encoding="utf-8"))
     math = []
@@ -114,15 +119,22 @@ def prepare_docx_ast(source: Path, ast_path: Path, log_file: Path, result_dir: P
             warnings.append(
                 f"Возможно потеряно оформление формул ({label}): Word — {count}, Pandoc — {converted}."
             )
-    if warnings:
+    messages = []
+    journal_layout = apply_journal_layout(ast, main, publication, messages)
+    if publication is not None and not journal_layout:
+        warnings.append("Данные выпуска переданы, но структуру журнальной шапки в DOCX распознать не удалось.")
+    if warnings or messages:
         with log_file.open("a", encoding="utf-8") as log:
             for warning in warnings:
                 log.write(f"WARNING: {warning}\n")
+            for message in messages:
+                log.write(f"INFO: {message}\n")
     ast_path.write_text(json.dumps(ast, ensure_ascii=False), encoding="utf-8")
     text = " ".join(node.text or "" for node in main.iter(f"{{{WORD_NS}}}t"))
     russian = len(re.findall(r"[А-Яа-яЁё]", text))
     latin = len(re.findall(r"[A-Za-z]", text))
-    return "ru-RU" if russian and russian >= latin else "en-US"
+    language = "ru-RU" if russian and russian >= latin else "en-US"
+    return language, journal_layout
 
 
 def tiff_preview(path: Path, warnings: list[str]) -> Path:

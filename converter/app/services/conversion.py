@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from app.config import settings
+from app.models import PublicationDetails
 from app.services.docx import DocxContentError, prepare_docx_ast
 
 
@@ -16,6 +17,7 @@ TIMEOUT_SECONDS = 180
 JOB_TIMEOUT_SECONDS = 4 * TIMEOUT_SECONDS + 60
 RESULT_FILES = ("article.tex", "article.pdf", "log.txt")
 MANUSCRIPT_HEADER = Path(__file__).with_name("manuscript-header.tex")
+JOURNAL_HEADER = Path(__file__).with_name("journal-header.tex")
 
 
 class ConversionError(RuntimeError):
@@ -76,7 +78,7 @@ def run_command(
             raise ConversionError(f"{command[0]} не смог обработать документ (код {result.returncode})")
 
 
-def convert_document(job_id: str, file_path: str) -> dict:
+def convert_document(job_id: str, file_path: str, publication: PublicationDetails | None = None) -> dict:
     """Преобразует DOCX или TEX в LaTeX и PDF."""
     source = Path(file_path).resolve()
 
@@ -116,9 +118,19 @@ def convert_document(job_id: str, file_path: str) -> dict:
                     cwd=result_dir,
                 )
                 try:
-                    language = prepare_docx_ast(source, ast_path, log_file, result_dir)
+                    language, journal_layout = prepare_docx_ast(
+                        source, ast_path, log_file, result_dir, publication
+                    )
                 except DocxContentError as error:
                     raise ConversionError(str(error)) from error
+                layout = ["--variable=geometry:margin=2.54cm"]
+                if journal_layout:
+                    layout = [
+                        f"--include-in-header={JOURNAL_HEADER}",
+                        "--variable=classoption:twoside",
+                        "--variable=geometry:inner=22mm,outer=32mm,top=29mm,bottom=32mm,"
+                        "headheight=13pt,headsep=15pt,footskip=16pt",
+                    ]
                 run_command(
                     [
                         "pandoc",
@@ -131,7 +143,7 @@ def convert_document(job_id: str, file_path: str) -> dict:
                         f"--metadata=lang:{language}",
                         "--variable=papersize:a4",
                         "--variable=fontsize:11pt",
-                        "--variable=geometry:margin=2.54cm",
+                        *layout,
                         "--variable=indent:true",
                         "--variable=mainfont:Liberation Serif",
                         "--variable=sansfont:Liberation Sans",
