@@ -6,8 +6,8 @@ use APP\facades\Repo;
 use APP\handler\Handler;
 use PKP\security\authorization\ContextAccessPolicy;
 use PKP\security\Role;
+use APP\plugins\generic\vestnikTags\classes\TagSuggester;
 
-// Проба задачи #27: читаем ключевые слова статьи и научные интересы рецензентов.
 class VestnikTagsHandler extends Handler
 {
     public VestnikTagsPlugin $plugin;
@@ -47,6 +47,35 @@ class VestnikTagsHandler extends Handler
             $names = array_column($list, 'name');
             echo '<p>' . htmlspecialchars((string) $locale) . ': ' . htmlspecialchars(implode(', ', $names)) . '</p>';
         }
+
+        $tags = json_decode(
+            file_get_contents(__DIR__ . '/data/tags.json'),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+
+        $suggester = new TagSuggester($tags);
+
+        $localizedKeywords = [];
+
+        foreach ($keywords as $locale => $list) {
+            $localizedKeywords[$locale] = array_column($list, 'name');
+        }
+
+        $suggestedTags = $suggester->suggestTags(
+            $publication->getData('title') ?? [],
+            $publication->getData('abstract') ?? [],
+            $localizedKeywords
+        );
+
+        echo '<h2>Предложенные теги</h2>';
+        echo '<pre>';
+        echo htmlspecialchars(json_encode(
+            $suggestedTags,
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+        ));
+        echo '</pre>';
 
         echo '<h2>Рецензенты и их интересы</h2>';
         $reviewers = Repo::user()->getCollector()
