@@ -1,0 +1,417 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PKPUsers xmlns="http://pkp.sfu.ca" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pkp.sfu.ca pkp-users.xsd">
+  <user_groups xsi:schemaLocation="http://pkp.sfu.ca pkp-users.xsd">
+    <user_group>
+      <role_id>4096</role_id>
+      <context_id>1</context_id>
+      <is_default>true</is_default>
+      <show_title>true</show_title>
+      <permit_self_registration>true</permit_self_registration>
+      <permit_metadata_edit>false</permit_metadata_edit>
+      <name locale="en">Reviewer</name>
+      <name locale="ru">Рецензент</name>
+      <abbrev locale="en">R</abbrev>
+      <abbrev locale="ru">Рец</abbrev>
+      <stage_assignments>3</stage_assignments>
+      <masthead>true</masthead>
+    </user_group>
+  </user_groups>
+  <users>
+    <user>
+      <givenname locale="ru">Елена Викторовна</givenname>
+      <familyname locale="ru">Луговцова</familyname>
+      <affiliation>
+        <name locale="ru">Лаборатория «Северный Маяк»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw01@example.invalid</email>
+      <username>rvw01</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$yx65hhZJsoxldXRcyRHAYeKJLU4UpKfhKbW1P4hNjDntSWEBnEC7i</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>машинное обучение, обработка естественного языка</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Андрей Ильич</givenname>
+      <familyname locale="ru">Вересков</familyname>
+      <affiliation>
+        <name locale="ru">Лаборатория «Северный Маяк»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw02@example.invalid</email>
+      <username>rvw02</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$kdPY0wz5TOfmVeFxADtd..wa92LJt4Cpu42oPEpAYVS2qxn21LA9i</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>компьютерное зрение, глубокое обучение, оптическое распознавание текста</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Мария Олеговна</givenname>
+      <familyname locale="ru">Светлореченская</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Кедровый Контур»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw03@example.invalid</email>
+      <username>rvw03</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$6iUF2RUbdWqcmnAMqHAbley68L2ghw3tl21/boNO/taqbvh9Xg3Bq</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>базы данных и СУБД, распределённые системы и отказоустойчивость</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Михаил Аркадьевич</givenname>
+      <familyname locale="ru">Ясенников</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Кедровый Контур»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw04@example.invalid</email>
+      <username>rvw04</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$h27Vqs8MoipL6hg6p9UUS.Gz.caUz4sgBY6M.2bW1Wt0XizA/luOW</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>разработка программного обеспечения, информационные системы</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Нина Павловна</givenname>
+      <familyname locale="ru">Брусничева</familyname>
+      <affiliation>
+        <name locale="ru">Лаборатория «Северный Маяк»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw05@example.invalid</email>
+      <username>rvw05</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$aE6qwUfTitk7eSo9GICeuev2dAk/DV2KEbbNL7xZodCxl248TlVTW</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>семантический поиск и электронные библиотеки, обработка естественного языка</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Артём Романович</givenname>
+      <familyname locale="ru">Кедровцев</familyname>
+      <affiliation>
+        <name locale="ru">Институт «Ясеневая Слобода»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw06@example.invalid</email>
+      <username>rvw06</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$wO7sYuKGvGYpb7YHtIyxxO4KBy7ShTaBVTDWv65ReuRNDF4syXhf2</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>алгоритмы и численные методы, оптимизация</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Ирина Алексеевна</givenname>
+      <familyname locale="ru">Лесноградова</familyname>
+      <affiliation>
+        <name locale="ru">Институт «Ясеневая Слобода»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw07@example.invalid</email>
+      <username>rvw07</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$CVzLc/tToRalX.lQ.pTyz.GJts3OZ/An9Gyxe8bKaz2ffxyGx8t4y</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>алгоритмы и численные методы, визуализация данных и графов</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Вадим Сергеевич</givenname>
+      <familyname locale="ru">Озерецкий</familyname>
+      <affiliation>
+        <name locale="ru">Институт «Ясеневая Слобода»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw08@example.invalid</email>
+      <username>rvw08</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$lIxKcKAJSLTKMhwwPXifE.3Jh6I48VFL8yhMCYHL0smGZJekLT/yy</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>оптимизация, математическое и компьютерное моделирование</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Полина Денисовна</givenname>
+      <familyname locale="ru">Сосновская</familyname>
+      <affiliation>
+        <name locale="ru">Институт «Ясеневая Слобода»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw09@example.invalid</email>
+      <username>rvw09</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$BS/ttTrR4t0wQW52U4dhQeIcZ0PNZc4eQC1fiF/NTkvrvW/j7OhSy</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>анализ и интеграция данных, классификация и кластеризация</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Тимур Львович</givenname>
+      <familyname locale="ru">Тальников</familyname>
+      <affiliation>
+        <name locale="ru">Институт «Ясеневая Слобода»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw10@example.invalid</email>
+      <username>rvw10</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$KXaeoSGMYidMCLYBMWuWceIjxo99KrLqPzLvr75lyRMeih8jX4obC</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>параллельные и высокопроизводительные вычисления, алгоритмы и численные методы</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Дарья Петровна</givenname>
+      <familyname locale="ru">Зареченцева</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Озёрная Линия»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw11@example.invalid</email>
+      <username>rvw11</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$SPDTgBGDjKTIx7yRIHJWauUa3Mezzg495XdOa8M5oJr8/Q5K/fcju</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>компьютерные сети и связь, математическое и компьютерное моделирование</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Илья Григорьевич</givenname>
+      <familyname locale="ru">Межевой</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Озёрная Линия»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw12@example.invalid</email>
+      <username>rvw12</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$oTd65Fy/817RNJxlxIganuUvGV8TpFEg9B3a9mNVsRzSagEQqWgKC</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>обработка изображений, компьютерное зрение</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Софья Валерьевна</givenname>
+      <familyname locale="ru">Рябинцева</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Озёрная Линия»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw13@example.invalid</email>
+      <username>rvw13</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$8I5PRmXRQb8oayoe7aJSEeMNgQpnZiyKp51WRckIAKr1kWo4KKyrm</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>информационная безопасность, криптография</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Олег Максимович</givenname>
+      <familyname locale="ru">Ключевский</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Озёрная Линия»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw14@example.invalid</email>
+      <username>rvw14</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$FeF7VXqlhSf6XhPxO2m9Xe4jnj6ljH.2NAnHjrzbBMwA/C2fR5OB2</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>робототехника и беспилотные системы, automation_control_and_measuring_systems</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Анна Юрьевна</givenname>
+      <familyname locale="ru">Белоярцева</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Кедровый Контур»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw15@example.invalid</email>
+      <username>rvw15</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$W6QdNlk4xsg20IykglDwfOPBaA8XvmmpllztPl53MsdnGC12/HoOC</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>веб-разработка, информационные технологии в образовании</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Кирилл Евгеньевич</givenname>
+      <familyname locale="ru">Листвин</familyname>
+      <affiliation>
+        <name locale="ru">Лаборатория «Северный Маяк»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw16@example.invalid</email>
+      <username>rvw16</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$He7j/ePSJttXiT0/bFe8u.MNC9xnKUIHCQ58KrMpyTVQ549kMN1Nq</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>машинное обучение, анализ и интеграция данных, объяснимый ИИ</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Вера Юрьевна</givenname>
+      <familyname locale="ru">Речникова</familyname>
+      <affiliation>
+        <name locale="ru">Центр «Кедровый Контур»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw17@example.invalid</email>
+      <username>rvw17</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$X3U7f7Uq8XrxvdihrTOsxOoPP967Hk5gw8.Gb7OiFlnole791iRJ.</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>базы данных и СУБД, облачные вычисления и контейнеризация, распределённые системы и отказоустойчивость</review_interests>
+    </user>
+    <user>
+      <givenname locale="ru">Глеб Андреевич</givenname>
+      <familyname locale="ru">Каменистый</familyname>
+      <affiliation>
+        <name locale="ru">Лаборатория «Северный Маяк»</name>
+      </affiliation>
+      <country>RU</country>
+      <email>reviewers+rvw18@example.invalid</email>
+      <username>rvw18</username>
+      <password is_disabled="false" must_change="true" encryption="sha1">
+        <value>$2y$12$xi0UDt4.ocTZP8kWEaPwv.9/2ThyqWZHSOPw1TkVzoGQ31XYwgo7e</value>
+      </password>
+      <date_registered>2026-11-30 12:00:00</date_registered>
+      <inline_help>true</inline_help>
+      <locales>en:ru</locales>
+      <user_user_group>
+        <user_group_ref>Рецензент</user_group_ref>
+        <date_start>2026-11-30 12:00:00</date_start>
+        <masthead>true</masthead>
+      </user_user_group>
+      <review_interests>обработка естественного языка, машинное обучение, большие языковые модели</review_interests>
+    </user>
+  </users>
+</PKPUsers>
