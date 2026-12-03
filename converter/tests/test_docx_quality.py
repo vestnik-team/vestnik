@@ -13,6 +13,7 @@ from PIL import Image
 from app.models import PublicationDetails
 from app.services import conversion
 from app.services.docx import WORD_NS, prepare_docx_ast
+from app.services.tables import has_full_grid
 
 
 class DocxQualityTest(unittest.TestCase):
@@ -102,19 +103,36 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
         header = "| Длина | Режим | Порог |\n|---:|:---|---:|\n"
         short_rows = "".join(f"| {i} | смешанный режим | {i} |\n" for i in range(1, 13))
         long_rows = "".join(f"| {i} | длинная таблица | {i} |\n" for i in range(1, 61))
-        markdown = header + short_rows + "\nСледующая таблица.\n\n" + header + long_rows
+        markdown = (
+            header + short_rows + "\nСледующая таблица.\n\n" + header + long_rows
+            + "\nБез сетки.\n\n" + header + "| 1 | пример | 2 |\n"
+        )
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "source.docx"
             subprocess.run(["pandoc", "-o", str(source)], input=markdown.encode(), check=True)
             with ZipFile(source) as original, ZipFile(root / "grid.docx", "w") as gridded:
                 xml = original.read("word/document.xml")
-                border = '<w:tblBorders>' + "".join(
-                    f'<w:{side} w:val="single"/>'
-                    for side in ("top", "right", "bottom", "left", "insideH", "insideV")
-                ) + '</w:tblBorders>'
+                for _, (prefix, namespace) in ElementTree.iterparse(io.BytesIO(xml), events=("start-ns",)):
+                    ElementTree.register_namespace(prefix, namespace)
+                document = ElementTree.fromstring(xml)
+                word = f"{{{WORD_NS}}}"
+                first, second, _ = document.findall(f"./{word}body/{word}tbl")
+                for cell in first.iter(word + "tc"):
+                    properties = cell.find(word + "tcPr")
+                    if properties is None:
+                        properties = ElementTree.Element(word + "tcPr")
+                        cell.insert(0, properties)
+                    borders = ElementTree.SubElement(properties, word + "tcBorders")
+                    for edge in ("top", "right", "bottom", "left"):
+                        ElementTree.SubElement(borders, word + edge, {word + "val": "single"})
+                properties = second.find(word + "tblPr")
+                borders = ElementTree.SubElement(properties, word + "tblBorders")
+                for edge in ("top", "right", "bottom", "left", "insideH", "insideV"):
+                    ElementTree.SubElement(borders, word + edge, {word + "val": "single"})
+                patched_xml = ElementTree.tostring(document)
                 for name in original.namelist():
-                    content = xml.replace(b"</w:tblPr>", border.encode() + b"</w:tblPr>") if name == "word/document.xml" else original.read(name)
+                    content = patched_xml if name == "word/document.xml" else original.read(name)
                     gridded.writestr(name, content)
             with patch.object(conversion, "RESULTS_DIR", root / "results"):
                 try:
@@ -125,9 +143,29 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
             tex = Path(result["tex_path"]).read_text(encoding="utf-8").split(r"\begin{document}", 1)[1]
             self.assertIn(r"\vestnikPlaceTable{", tex)
             self.assertIn(r"\vestnikLongTable{", tex)
-            self.assertIn(r"}{|>{", tex)
+            self.assertEqual(tex.count(r"}{|>{"), 2)
+            self.assertIn(r"\toprule", tex)
             self.assertIn(r"\tabularnewline\hline", tex)
             self.assertIn("60", tex)
+
+    def test_cell_can_suppress_an_inherited_grid_edge(self):
+        word = f"{{{WORD_NS}}}"
+        inherited = {
+            side: "single" for side in ("top", "right", "bottom", "left", "insideH", "insideV")
+        }
+        table = ElementTree.fromstring(f"""
+            <w:tbl xmlns:w="{WORD_NS}">
+              <w:tr><w:tc/><w:tc/></w:tr>
+            </w:tbl>
+        """)
+        self.assertTrue(has_full_grid(table, word, inherited))
+        cell = table.find(f"./{word}tr/{word}tc")
+        properties = ElementTree.SubElement(cell, word + "tcPr")
+        borders = ElementTree.SubElement(properties, word + "tcBorders")
+        edge = ElementTree.SubElement(borders, word + "right", {word + "val": "none"})
+        self.assertTrue(has_full_grid(table, word, inherited))
+        edge.set(word + "val", "nil")
+        self.assertFalse(has_full_grid(table, word, inherited))
 
     def test_journal_layout_uses_word_structure_and_explicit_issue_data(self):
         markdown = """

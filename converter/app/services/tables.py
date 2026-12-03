@@ -3,6 +3,59 @@
 from app.services.journal import raw
 
 
+def border_values(element, word):
+    if element is None:
+        return {}
+    aliases = {"start": "left", "end": "right"}
+    sides = {}
+    for edge in element:
+        name = edge.tag.removeprefix(word)
+        value = edge.get(f"{word}val")
+        if value is not None:
+            sides[aliases.get(name, name)] = value
+    return sides
+
+
+def has_full_grid(table, word, table_borders):
+    rows = []
+    for row in table.findall(f"./{word}tr"):
+        row_borders = {
+            **table_borders,
+            **border_values(row.find(f"./{word}tblPrEx/{word}tblBorders"), word),
+        }
+        rows.append([
+            (row_borders, border_values(cell.find(f"./{word}tcPr/{word}tcBorders"), word))
+            for cell in row.findall(f"./{word}tc")
+        ])
+    if not rows or not rows[0] or any(len(row) != len(rows[0]) for row in rows):
+        return False
+
+    def side(cell, name, fallback):
+        inherited, direct = cell
+        return direct.get(name, inherited.get(fallback, "none"))
+
+    def visible(*values):
+        return "nil" not in values and any(value != "none" for value in values)
+
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if y == 0:
+                top = visible(side(cell, "top", "top"))
+            else:
+                top = visible(side(cell, "top", "insideH"), side(rows[y - 1][x], "bottom", "insideH"))
+            if x == 0:
+                left = visible(side(cell, "left", "left"))
+            else:
+                left = visible(side(cell, "left", "insideV"), side(row[x - 1], "right", "insideV"))
+            if not top or not left:
+                return False
+            if y == len(rows) - 1 and not visible(side(cell, "bottom", "bottom")):
+                return False
+            if x == len(row) - 1 and not visible(side(cell, "right", "right")):
+                return False
+    return True
+
+
 def mark_word_grids(blocks, document, styles, word_ns):
     word = f"{{{word_ns}}}"
     word_tables = document.findall(f"./{word}body/{word}tbl")
@@ -21,12 +74,9 @@ def mark_word_grids(blocks, document, styles, word_ns):
                     default_style = name
 
     for source, target in zip(word_tables, tables):
-        properties = source.find(f"./{word}tblPr")
-        if properties is None:
-            continue
-        style = properties.find(f"./{word}tblStyle")
+        style = source.find(f"./{word}tblPr/{word}tblStyle")
         name = style.get(f"{word}val") if style is not None else default_style
-        border_layers = [properties.find(f"./{word}tblBorders")]
+        border_layers = [source.find(f"./{word}tblPr/{word}tblBorders")]
         visited = set()
         while name in table_styles and name not in visited:
             visited.add(name)
@@ -37,13 +87,8 @@ def mark_word_grids(blocks, document, styles, word_ns):
 
         borders = {}
         for layer in reversed(border_layers):
-            if layer is not None:
-                for edge in layer:
-                    side = edge.tag.removeprefix(word)
-                    side = {"start": "left", "end": "right"}.get(side, side)
-                    borders[side] = edge.get(f"{word}val") not in {None, "nil", "none"}
-        required = ("top", "right", "bottom", "left", "insideH", "insideV")
-        if all(borders.get(edge) for edge in required):
+            borders.update(border_values(layer, word))
+        if has_full_grid(source, word, borders):
             target["c"][0][1].append("vestnik-word-grid")
 
 
