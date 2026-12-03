@@ -7,6 +7,7 @@ from zipfile import ZipFile
 
 from app.models import PublicationDetails
 from app.services.journal import apply_journal_layout
+from app.services.tables import format_tables, mark_word_grids
 
 WORD_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 MATH_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
@@ -83,6 +84,8 @@ def prepare_docx_ast(
     source_images = 0
     with ZipFile(source) as archive:
         main = ElementTree.fromstring(archive.read("word/document.xml"))
+        styles = (ElementTree.fromstring(archive.read("word/styles.xml"))
+                  if "word/styles.xml" in archive.namelist() else None)
         for part in ("word/document.xml", "word/footnotes.xml", "word/endnotes.xml"):
             if part not in archive.namelist():
                 continue
@@ -120,7 +123,9 @@ def prepare_docx_ast(
                 f"Возможно потеряно оформление формул ({label}): Word — {count}, Pandoc — {converted}."
             )
     messages = []
+    mark_word_grids(ast["blocks"], main, styles, WORD_NS)
     journal_layout = apply_journal_layout(ast, main, publication, messages)
+    ast["blocks"] = format_tables(ast["blocks"], pandoc_nodes)
     if publication is not None and not journal_layout:
         warnings.append("Данные выпуска переданы, но структуру журнальной шапки в DOCX распознать не удалось.")
     if warnings or messages:

@@ -185,12 +185,15 @@ def format_body(blocks: list[dict], centered: set[str]) -> list[dict]:
                 if not TABLE_LABEL.match(caption) and caption not in centered:
                     break
             if table_pos is not None:
-                result.append(raw(r"\Needspace{9\baselineskip}"))
+                captions = []
                 for caption_block in blocks[pos:table_pos]:
                     caption = normalized(text_of(caption_block))
                     style = "vestnikTableLabel" if TABLE_LABEL.match(caption) else "vestnikTableTitle"
-                    result.extend(wrap(style, [caption_block]))
-                result.append(blocks[table_pos])
+                    captions.extend(wrap(style, [caption_block]))
+                result.append({
+                    "t": "Div",
+                    "c": [["", ["vestnik-table-with-captions"], []], [*captions, blocks[table_pos]]],
+                })
                 pos = table_pos + 1
                 continue
             result.extend(wrap("vestnikTableLabel", [block]))

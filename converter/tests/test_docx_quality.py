@@ -98,6 +98,37 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
             self.assertIn("матрицы", warnings)
             self.assertIn("Возможно пропущен рисунок", warnings)
 
+    def test_preserves_word_grid_and_keeps_small_tables_together(self):
+        header = "| Длина | Режим | Порог |\n|---:|:---|---:|\n"
+        short_rows = "".join(f"| {i} | смешанный режим | {i} |\n" for i in range(1, 13))
+        long_rows = "".join(f"| {i} | длинная таблица | {i} |\n" for i in range(1, 61))
+        markdown = header + short_rows + "\nСледующая таблица.\n\n" + header + long_rows
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.docx"
+            subprocess.run(["pandoc", "-o", str(source)], input=markdown.encode(), check=True)
+            with ZipFile(source) as original, ZipFile(root / "grid.docx", "w") as gridded:
+                xml = original.read("word/document.xml")
+                border = '<w:tblBorders>' + "".join(
+                    f'<w:{side} w:val="single"/>'
+                    for side in ("top", "right", "bottom", "left", "insideH", "insideV")
+                ) + '</w:tblBorders>'
+                for name in original.namelist():
+                    content = xml.replace(b"</w:tblPr>", border.encode() + b"</w:tblPr>") if name == "word/document.xml" else original.read(name)
+                    gridded.writestr(name, content)
+            with patch.object(conversion, "RESULTS_DIR", root / "results"):
+                try:
+                    result = conversion.convert_document("table", str(root / "grid.docx"))
+                except conversion.ConversionError:
+                    log = (root / "results/table/log.txt").read_text(encoding="utf-8")
+                    self.fail("\n".join(log.splitlines()[-20:]))
+            tex = Path(result["tex_path"]).read_text(encoding="utf-8").split(r"\begin{document}", 1)[1]
+            self.assertIn(r"\vestnikPlaceTable{", tex)
+            self.assertIn(r"\vestnikLongTable{", tex)
+            self.assertIn(r"}{|>{", tex)
+            self.assertIn(r"\tabularnewline\hline", tex)
+            self.assertIn("60", tex)
+
     def test_journal_layout_uses_word_structure_and_explicit_issue_data(self):
         markdown = """
 [Исправления вносить в данный файл, изменения выделять цветом]{.mark}

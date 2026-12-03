@@ -5,8 +5,35 @@
 \usepackage[export]{adjustbox}
 \setkeys{Gin}{max width=\linewidth,max height=0.85\textheight,keepaspectratio}
 \usepackage{caption}
+\usepackage{array,booktabs,longtable,needspace}
 \captionsetup[figure]{labelsep=period,justification=centering}
 \captionsetup[table]{labelsep=newline,justification=raggedleft,singlelinecheck=false}
+
+% Измеряем небольшую таблицу с подписью как единый блок.
+% Если она выше страницы, longtable перенесёт строки и повторит шапку.
+\newsavebox{\vestnikTableBox}
+\newcommand{\vestnikLongTable}[4]{%
+  \par\begingroup
+  \renewcommand{\arraystretch}{1.12}%
+  #1\begin{longtable}{#2}#3\endhead#4\end{longtable}%
+  \endgroup
+}
+\newcommand{\vestnikPlaceTable}[4]{%
+  \par\addvspace{\medskipamount}\begingroup
+  \renewcommand{\arraystretch}{1.12}%
+  \setbox\vestnikTableBox=\vbox{%
+    \hsize=\linewidth
+    #1\nointerlineskip
+    \hbox to \linewidth{\hfil\begin{tabular}{#2}#3#4\end{tabular}\hfil}%
+  }%
+  \ifdim\dimexpr\ht\vestnikTableBox+\dp\vestnikTableBox\relax>\textheight
+    \vestnikLongTable{#1}{#2}{#3}{#4}%
+  \else
+    \Needspace{\dimexpr\ht\vestnikTableBox+\dp\vestnikTableBox\relax}%
+    \nointerlineskip\box\vestnikTableBox
+  \fi
+  \endgroup\par\addvspace{\medskipamount}%
+}
 
 % Pandoc использует \hl из soul, чей анализатор может терять кириллицу.
 % Оформляем каждое слово текущим шрифтом и оставляем переносы между словами.
