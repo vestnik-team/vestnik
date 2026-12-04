@@ -24,7 +24,7 @@ class TagSuggesterTest extends TestCase
         $suggester = $this->createSuggester();
 
         $result = $suggester->suggestTags(
-            ['ru' => 'Машинное обучение'],
+            ['ru' => 'Машинного обучения'],
             ['ru' => 'В работе используются нейронные сети.'],
             ['ru' => ['компьютерное зрение']]
         );

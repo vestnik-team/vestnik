@@ -14,8 +14,8 @@ class TagSuggester implements TagSuggesterInterface
 
     /**
      * Ищет теги и их синонимы в названии, аннотации
-     * и ключевых словах статьи, возвращает источники совпадений.
-
+     * и ключевых словах статьи с учётом словоформ.
+     *
      * @return array Найденные теги и источники совпадений.
      */
     public function suggestTags(
@@ -29,6 +29,24 @@ class TagSuggester implements TagSuggesterInterface
             'keywords' => $keywords,
         ];
 
+        // Подготавливаем тексты для поиска.
+        $preparedFields = [];
+
+        foreach ($fields as $field => $translations) {
+            foreach ($translations as $locale => $value) {
+                $text = TagNormalizer::clean(
+                    is_array($value)
+                        ? implode(' ', $value)
+                        : $value
+                );
+
+                $preparedFields[$field][$locale] = [
+                    'text' => $text,
+                    'stemmed' => TagNormalizer::stemText($text),
+                ];
+            }
+        }
+
         $result = [];
 
         foreach ($this->tags as $tag) {
@@ -39,22 +57,31 @@ class TagSuggester implements TagSuggesterInterface
 
             $sources = [];
 
-            foreach ($fields as $field => $translations) {
-                foreach ($translations as $locale => $value) {
-                    $text = self::clean(
-                        is_array($value)
-                            ? implode(' ', $value)
-                            : $value
-                    );
+            foreach ($words as $word) {
+                $normalized = TagNormalizer::clean($word);
 
-                    foreach ($words as $word) {
-                        $normalized = self::clean($word);
+                if ($normalized === '') {
+                    continue;
+                }
 
-                        if ($normalized === '') {
-                            continue;
-                        }
+                $stemmedWord = TagNormalizer::stemText($normalized);
 
-                        if (self::contains($text, $normalized)) {
+                foreach ($preparedFields as $field => $translations) {
+                    foreach ($translations as $locale => $value) {
+
+                        // Проверяем точное совпадение.
+                        $exactMatch = self::contains(
+                            $value['text'],
+                            $normalized
+                        );
+
+                        // Проверяем совпадение по основам слов.
+                        $stemMatch = self::contains(
+                            $value['stemmed'],
+                            $stemmedWord
+                        );
+
+                        if ($exactMatch || $stemMatch) {
                             $sources[] = [
                                 'field' => $field,
                                 'locale' => $locale,
@@ -89,17 +116,5 @@ class TagSuggester implements TagSuggesterInterface
             . '(?![\p{L}\p{N}])/u';
 
         return preg_match($pattern, $text) === 1;
-    }
-
-    // Нормализует текст перед поиском совпадений.
-    private static function clean(string $s): string
-    {
-        $s = html_entity_decode($s, ENT_QUOTES, 'UTF-8');
-        $s = preg_replace('/<[^>]*>/u', ' ', $s);
-        $s = mb_strtolower(trim($s), 'UTF-8');
-        $s = str_replace(['ё', 'é'], ['е', 'e'], $s);
-        $s = preg_replace('/[«»"\']/u', '', $s);
-
-        return trim(preg_replace('/[\s\-_–—]+/u', ' ', $s));
     }
 }

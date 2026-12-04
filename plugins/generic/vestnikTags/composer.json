@@ -1,0 +1,17 @@
+{
+    "name": "vestnik/tags",
+    "authors": [
+        {
+            "name": "Alina Maslova",
+            "email": "a.maslova1@g.nsu.ru"
+        }
+    ],
+    "require": {
+        "wamania/php-stemmer": "^4.0"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.36"
+        }
+    }
+}
