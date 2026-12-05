@@ -4,6 +4,7 @@ set -eu
 # List repository plugins as category/directory.
 set -- \
     generic/vestnikExample \
+    generic/vestnikDeadlines \
     generic/vestnikTags
 
 fail() {
