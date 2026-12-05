@@ -30,6 +30,7 @@ dump_database() {
 
 dump_files() {
     docker compose run --rm --no-deps -T --entrypoint tar ojs \
+        --exclude='./usageStats/IPGeoDB.mmdb' \
         -C /var/www/files -czf - . > "$1/files.tar.gz"
 }
 
