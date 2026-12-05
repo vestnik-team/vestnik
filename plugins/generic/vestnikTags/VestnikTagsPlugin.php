@@ -14,7 +14,11 @@ class VestnikTagsPlugin extends GenericPlugin
             return false;
         }
 
-        if (Application::isInstalled() && !Application::isUpgrading() && $this->getEnabled($mainContextId)) {
+        if (
+            Application::isInstalled() &&
+            !Application::isUpgrading() &&
+            $this->getEnabled($mainContextId)
+        ) {
             Hook::add('LoadHandler', $this->setPageHandler(...));
         }
 
@@ -26,9 +30,17 @@ class VestnikTagsPlugin extends GenericPlugin
         if ($args[0] === 'vestnikTags') {
             $handler = & $args[3];
             $handler = new VestnikTagsHandler($this);
+
             return Hook::ABORT;
         }
+
         return Hook::CONTINUE;
+    }
+
+    // Миграция для создания таблицы тегов статей.
+    public function getInstallMigration()
+    {
+        return new VestnikTagsSchemaMigration();
     }
 
     public function getDisplayName(): string
