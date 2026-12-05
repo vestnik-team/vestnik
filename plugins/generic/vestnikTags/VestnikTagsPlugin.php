@@ -55,10 +55,15 @@ class VestnikTagsPlugin extends GenericPlugin
     // при первом обращении берётся из tags.json.
     public function getTags(int $contextId): array
     {
-        $tags = json_decode((string) $this->getSetting($contextId, 'tags'), true);
+        $tags = json_decode(
+            (string) $this->getSetting($contextId, 'tags'),
+            true
+        );
 
-        if (!$tags) {
-            $file = Core::getBaseDir() . '/' . $this->getPluginPath() . '/data/tags.json';
+        if ($tags === null) {
+            $file = Core::getBaseDir() . '/' 
+                . $this->getPluginPath() . '/data/tags.json';
+
             $tags = json_decode(file_get_contents($file), true) ?? [];
             $this->saveTags($contextId, $tags);
         }

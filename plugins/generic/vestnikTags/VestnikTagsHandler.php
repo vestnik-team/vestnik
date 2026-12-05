@@ -47,12 +47,7 @@ class VestnikTagsHandler extends Handler
 
         $publication = $submission->getCurrentPublication();
         $keywords = $publication->getData('keywords') ?: [];
-        $tags = json_decode(
-            file_get_contents(__DIR__ . '/data/tags.json'),
-            true,
-            512,
-            JSON_THROW_ON_ERROR
-        );
+        $tags = $this->plugin->getTags((int) $context->getId());
 
         $localizedKeywords = [];
         foreach ($keywords as $locale => $list) {
