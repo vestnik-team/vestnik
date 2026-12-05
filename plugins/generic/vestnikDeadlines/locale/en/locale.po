@@ -11,4 +11,4 @@ msgid "plugins.generic.vestnikDeadlines.description"
 msgstr "Review deadline tracking and automated reviewer reminders."
 
 msgid "plugins.generic.vestnikDeadlines.taskName"
-msgstr "Vestnik: reviewer reminder probe"
+msgstr "Vestnik: reviewer reminder chain (7/14/21 days)"

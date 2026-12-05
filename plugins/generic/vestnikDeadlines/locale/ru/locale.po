@@ -11,4 +11,4 @@ msgid "plugins.generic.vestnikDeadlines.description"
 msgstr "Контроль сроков рецензирования и цепочка напоминаний рецензентам."
 
 msgid "plugins.generic.vestnikDeadlines.taskName"
-msgstr "Вестник: проба напоминания рецензенту"
+msgstr "Вестник: цепочка напоминаний рецензентам (7/14/21 дн.)"
