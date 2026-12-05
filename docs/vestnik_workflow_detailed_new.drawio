@@ -1,0 +1,340 @@
+<mxfile host="app.diagrams.net" agent="Gemini">
+  <diagram id="vestnik-bpmn-20" name="BPMN 2.0 — Вестник НГУ">
+    <mxGraphModel dx="4285" dy="2379" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="3720" pageHeight="1740" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;strokeColor=none;fillColor=none;fontSize=22;fontColor=#0f172a;" value="&lt;b&gt;Редакционный процесс «Вестник НГУ» (BPMN 2.0)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="760" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_ojs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=12;fontStyle=1;" value="Есть в OJS (+)" vertex="1">
+          <mxGeometry height="32" width="140" x="860" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_missing" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#9a3412;fontSize=12;fontStyle=1;" value="Нет в OJS / доработка * (- / +-)" vertex="1">
+          <mxGeometry height="32" width="230" x="1020" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_timer" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=1.5;fontColor=#92400e;fontSize=12;fontStyle=1;" value="Таймер 7 / 14 / 21 дн." vertex="1">
+          <mxGeometry height="32" width="170" x="1270" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_end_ok" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=1.5;fontColor=#166534;fontSize=12;fontStyle=1;" value="Старт / Публикация" vertex="1">
+          <mxGeometry height="32" width="150" x="1460" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_end_rej" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fee2e2;strokeColor=#dc2626;strokeWidth=1.5;fontColor=#991b1b;fontSize=12;fontStyle=1;" value="Отклонение" vertex="1">
+          <mxGeometry height="32" width="120" x="1630" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;horizontal=0;startSize=40;horizontalStack=0;html=1;fillColor=#f1f5f9;strokeColor=#475569;strokeWidth=2;fontSize=15;fontStyle=1;fontColor=#0f172a;" value="Редакционный процесс журнала «Вестник НГУ»" vertex="1">
+          <mxGeometry height="1420" width="3620" x="50" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_author" parent="pool" style="swimlane;startSize=40;horizontal=0;html=1;fillColor=#f8fafc;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontSize=13;fontStyle=1;fontColor=#1e293b;" value="Автор" vertex="1">
+          <mxGeometry height="210" width="3580" x="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_start" parent="lane_author" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;verticalAlign=top;align=center;perimeter=ellipsePerimeter;outlineConnect=0;outline=standard;symbol=general;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="Начало подачи" vertex="1">
+          <mxGeometry height="36" width="36" x="70" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="t_submit" parent="lane_author" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Подать рукопись&lt;/b&gt;&lt;br&gt;(DOCX/LaTeX, метаданные, веб)&lt;br&gt;&lt;i&gt;[FR-1.1, FR-1.2]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="165" x="150" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t_revise" parent="lane_author" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Доработать рукопись&lt;/b&gt;&lt;br&gt;и ответить на замечания *&lt;br&gt;&lt;i&gt;[FR-7.1, FR-7.4*]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="175" x="2290" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="t_proof" parent="lane_author" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Проверить и согласовать PDF *&lt;/b&gt;&lt;br&gt;(веб-интерфейс)&lt;br&gt;&lt;i&gt;[FR-10.1–10.3]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="180" x="2940" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_proof" parent="lane_author" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=top;labelBackgroundColor=#ffffff;verticalAlign=bottom;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="PDF согласован?" vertex="1">
+          <mxGeometry height="44" width="44" x="3175" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_secretary" parent="pool" style="swimlane;startSize=40;horizontal=0;html=1;fillColor=#f8fafc;swimlaneFillColor=#f8fafc;strokeColor=#94a3b8;fontSize=13;fontStyle=1;fontColor=#1e293b;" value="Секретарь" vertex="1">
+          <mxGeometry height="220" width="3580" x="40" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="t_screen" parent="lane_secretary" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Первичная проверка&lt;/b&gt;&lt;br&gt;(без возврата за формальности)&lt;br&gt;&lt;i&gt;[FR-2.1]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="175" x="520" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_screen" parent="lane_secretary" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#f8fafc;verticalAlign=top;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="Принять в работу?" vertex="1">
+          <mxGeometry height="44" width="44" x="740" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_reject_in" parent="lane_secretary" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=right;labelBackgroundColor=#f8fafc;verticalAlign=middle;align=left;perimeter=ellipsePerimeter;outlineConnect=0;outline=end;symbol=terminate;fillColor=#fee2e2;strokeColor=#dc2626;strokeWidth=3;fontSize=11;fontColor=#991b1b;" value="Отклонено на входе&lt;br&gt;(e-mail автору [FR-2.3])" vertex="1">
+          <mxGeometry height="36" width="36" x="840" y="24" as="geometry" />
+        </mxCell>
+        <mxCell id="t_assign_portfolio" parent="lane_secretary" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Распределить в портфель&lt;/b&gt;&lt;br&gt;члена редколлегии&lt;br&gt;&lt;i&gt;[FR-2.2, FR-2.3]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="170" x="830" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="t_copyedit" parent="lane_secretary" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Литредактирование&lt;/b&gt;&lt;br&gt;и подсветка орфографии *&lt;br&gt;&lt;i&gt;[FR-8.1–8.3*]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="175" x="2520" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="t_manual_check" parent="lane_secretary" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Ручная проверка черновика&lt;/b&gt;&lt;br&gt;и загрузка PDF/XML (роль уточн. Напр. 4)&lt;br&gt;&lt;i&gt;[FR-9.1–9.3, FR-9.6, FR-10.4]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="84" width="205" x="2860" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="t_publish" parent="lane_secretary" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Назначить в текущий выпуск&lt;/b&gt;&lt;br&gt;и опубликовать статью&lt;br&gt;&lt;i&gt;[FR-11.1–11.4, FR-12.1–12.5]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="185" x="3250" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_end_pub" parent="lane_secretary" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#f8fafc;verticalAlign=top;align=center;perimeter=ellipsePerimeter;outlineConnect=0;outline=end;symbol=general;fillColor=#dcfce7;strokeColor=#16a34a;strokeWidth=3;fontSize=11;fontStyle=1;fontColor=#166534;" value="Опубликовано&lt;br&gt;в текущем номере" vertex="1">
+          <mxGeometry height="36" width="36" x="3485" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_editor" parent="pool" style="swimlane;startSize=40;horizontal=0;html=1;fillColor=#f8fafc;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontSize=13;fontStyle=1;fontColor=#1e293b;" value="Член редколлегии" vertex="1">
+          <mxGeometry height="240" width="3580" x="40" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="t_select_rev" parent="lane_editor" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Выбрать рецензента&lt;/b&gt;&lt;br&gt;из пула / вручную и пригласить *&lt;br&gt;&lt;i&gt;[FR-3.4, FR-4.1, FR-4.5*]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="185" x="1020" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="t_eval_rev" parent="lane_editor" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Оценить полученную рецензию&lt;/b&gt;&lt;br&gt;(норма: 1 рецензент по умолч.)&lt;br&gt;&lt;i&gt;[FR-5.4, FR-5.6]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="180" x="1860" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_agree" parent="lane_editor" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=top;labelBackgroundColor=#ffffff;verticalAlign=bottom;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="Согласен с&lt;br&gt;рецензией?" vertex="1">
+          <mxGeometry height="44" width="44" x="2100" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_reviewer" parent="pool" style="swimlane;startSize=40;horizontal=0;html=1;fillColor=#f8fafc;swimlaneFillColor=#f8fafc;strokeColor=#94a3b8;fontSize=13;fontStyle=1;fontColor=#1e293b;" value="Рецензент" vertex="1">
+          <mxGeometry height="210" width="3580" x="40" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="t_respond" parent="lane_reviewer" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Ответить на приглашение&lt;/b&gt;&lt;br&gt;(веб-интерфейс OJS)&lt;br&gt;&lt;i&gt;[FR-4.2]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="72" width="165" x="1390" y="68" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_accept_inv" parent="lane_reviewer" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#f8fafc;verticalAlign=top;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="Согласился?" vertex="1">
+          <mxGeometry height="44" width="44" x="1605" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="t_review" parent="lane_reviewer" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Провести рецензирование&lt;/b&gt;&lt;br&gt;и отправить отзыв (веб)&lt;br&gt;&lt;i&gt;[FR-5.1–5.3, FR-5.5]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="170" x="1875" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_board" parent="pool" style="swimlane;startSize=40;horizontal=0;html=1;fillColor=#f8fafc;swimlaneFillColor=#ffffff;strokeColor=#94a3b8;fontSize=13;fontStyle=1;fontColor=#1e293b;" value="Собрание редколлегии" vertex="1">
+          <mxGeometry height="200" width="3580" x="40" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="t_board_dec" parent="lane_board" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Рассмотреть статью&lt;/b&gt;&lt;br&gt;и принять решение&lt;br&gt;&lt;i&gt;[FR-6.1, FR-6.2]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="165" x="2150" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_board" parent="lane_board" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#ffffff;verticalAlign=top;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=exclusive;fillColor=#fffbeb;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="Решение&lt;br&gt;собрания?" vertex="1">
+          <mxGeometry height="44" width="44" x="2365" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_reject_board" parent="lane_board" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=right;labelBackgroundColor=#ffffff;verticalAlign=middle;align=left;perimeter=ellipsePerimeter;outlineConnect=0;outline=end;symbol=terminate;fillColor=#fee2e2;strokeColor=#dc2626;strokeWidth=3;fontSize=11;fontColor=#991b1b;" value="Статья отклонена&lt;br&gt;(e-mail автору [FR-6.3, FR-6.4])" vertex="1">
+          <mxGeometry height="36" width="36" x="2495" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="lane_system" parent="pool" style="swimlane;startSize=40;horizontal=0;html=1;fillColor=#f8fafc;swimlaneFillColor=#f8fafc;strokeColor=#94a3b8;fontSize=13;fontStyle=1;fontColor=#1e293b;" value="Система (OJS + плагины)" vertex="1">
+          <mxGeometry height="340" width="3580" x="40" y="1080" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sys_reg" parent="lane_system" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Проверить поля, присвоить ID&lt;/b&gt;&lt;br&gt;и отправить подтверждение&lt;br&gt;&lt;i&gt;[FR-1.3, FR-1.4]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="180" x="340" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sys_match" parent="lane_system" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Рекомендовать рецензентов *&lt;/b&gt;&lt;br&gt;из пула по тегам и загрузке&lt;br&gt;&lt;i&gt;[FR-3.1–3.3, FR-3.5–3.6]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="185" x="1020" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="sub_invite" parent="lane_system" style="rounded=1;whiteSpace=wrap;html=1;arcSize=5;fillColor=#fffbeb;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;fontSize=12;fontColor=#9a3412;" value="Подпроцесс: Приглашение рецензента и контроль ответа 7 / 14 / 21 день * [FR-4.1–4.5, vestnikDeadlines]" vertex="1">
+          <mxGeometry height="300" width="600" x="1240" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="t_send_inv" parent="sub_invite" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#eff6ff;strokeColor=#2563eb;strokeWidth=1.5;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Отправить приглашение&lt;/b&gt;&lt;br&gt;по e-mail&lt;br&gt;&lt;i&gt;[FR-4.1]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="64" width="135" x="20" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="gw_wait" parent="sub_invite" style="shape=mxgraph.bpmn.gateway2;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#fffbeb;verticalAlign=top;align=center;perimeter=rhombusPerimeter;outlineConnect=0;outline=none;symbol=none;gwType=event;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontColor=#0f172a;" value="Ожидание&lt;br&gt;ответа" vertex="1">
+          <mxGeometry height="44" width="44" x="190" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_t7" parent="sub_invite" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#fffbeb;verticalAlign=top;align=center;perimeter=ellipsePerimeter;outlineConnect=0;outline=catching;symbol=timer;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#92400e;" value="7 дней" vertex="1">
+          <mxGeometry height="36" width="36" x="285" y="69" as="geometry" />
+        </mxCell>
+        <mxCell id="t_rem7" parent="sub_invite" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;1-е напоминание *&lt;/b&gt;&lt;br&gt;(e-mail + лог)&lt;br&gt;&lt;i&gt;[FR-4.3]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="145" x="360" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_t14" parent="sub_invite" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#fffbeb;verticalAlign=top;align=center;perimeter=ellipsePerimeter;outlineConnect=0;outline=catching;symbol=timer;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#92400e;" value="14 дней" vertex="1">
+          <mxGeometry height="36" width="36" x="285" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="t_rem14" parent="sub_invite" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;2-е напоминание *&lt;/b&gt;&lt;br&gt;(e-mail + лог)&lt;br&gt;&lt;i&gt;[FR-4.3]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="60" width="145" x="360" y="138" as="geometry" />
+        </mxCell>
+        <mxCell id="ev_t21" parent="sub_invite" style="shape=mxgraph.bpmn.event;html=1;verticalLabelPosition=bottom;labelBackgroundColor=#fffbeb;verticalAlign=top;align=center;perimeter=ellipsePerimeter;outlineConnect=0;outline=catching;symbol=timer;fillColor=#fef3c7;strokeColor=#d97706;strokeWidth=2;fontSize=11;fontStyle=1;fontColor=#92400e;" value="21 день" vertex="1">
+          <mxGeometry height="36" width="36" x="285" y="228" as="geometry" />
+        </mxCell>
+        <mxCell id="t_cancel21" parent="sub_invite" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Снять приглашение *&lt;/b&gt;&lt;br&gt;и уведомить редакцию&lt;br&gt;&lt;i&gt;[FR-4.3, FR-4.5]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="62" width="185" x="360" y="216" as="geometry" />
+        </mxCell>
+        <mxCell id="f_sub1" edge="1" parent="sub_invite" source="t_send_inv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="gw_wait">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_sub2" edge="1" parent="sub_invite" source="gw_wait" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;" target="ev_t7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_sub3" edge="1" parent="sub_invite" source="ev_t7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;" target="t_rem7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_sub4" edge="1" parent="sub_invite" source="gw_wait" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;" target="ev_t14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="212" y="168" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_sub5" edge="1" parent="sub_invite" source="ev_t14" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;" target="t_rem14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_sub6" edge="1" parent="sub_invite" source="gw_wait" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#dc2626;strokeWidth=1.5;" target="ev_t21">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="212" y="246" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_sub7" edge="1" parent="sub_invite" source="ev_t21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#dc2626;strokeWidth=1.5;" target="t_cancel21">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sys_summary" parent="lane_system" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Сводка перед собранием *&lt;/b&gt;&lt;br&gt;и контроль просрочек&lt;br&gt;&lt;i&gt;[FR-6.5*, FR-G.6–G.7, FR-G.9*]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="76" width="185" x="2140" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sys_convert" parent="lane_system" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=2;dashed=1;dashPattern=6 3;fontColor=#0f172a;fontSize=11;" value="&lt;b&gt;Конвертация в черновик *&lt;/b&gt;&lt;br&gt;PDF + JATS XML и валидация&lt;br&gt;&lt;i&gt;[FR-9.4, FR-9.5]&lt;/i&gt;" vertex="1">
+          <mxGeometry height="80" width="185" x="2745" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="summary_missing" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff7ed;strokeColor=#ea580c;strokeWidth=1.5;dashed=1;fontColor=#7c2d12;fontSize=12;align=left;verticalAlign=middle;spacing=12;" value="&lt;b&gt;Шаги, которых пока нет в OJS (помечены пунктиром и *):&lt;/b&gt;&amp;nbsp; 1) Подбор рецензентов из пула по тегам и загрузке (FR-3.1–3.6) • 2) Цепочка напоминаний 7/14/21 и снятие приглашения — плагин vestnikDeadlines (FR-4.3), очередь кандидатов (FR-4.5) • 3) Сводка перед собранием (FR-6.5) и статистика (FR-G.9) • 4) Привязка ответов к пунктам рецензии (FR-7.4) • 5) Подсветка орфографии без автоисправления (FR-8.3) • 6) Конвертер DOCX/LaTeX → черновик PDF/JATS XML и валидатор (FR-9.4–9.5) • 7) Явная фиксация согласования PDF автором (FR-10.2–10.3) • 8) Сквозной контроль сроков и просрочек (FR-G.6–G.7)." vertex="1">
+          <mxGeometry height="75" width="3620" x="40" y="1525" as="geometry" />
+        </mxCell>
+        <mxCell id="f_1" edge="1" parent="1" source="ev_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_submit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_2" edge="1" parent="1" source="t_submit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_sys_reg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_3" edge="1" parent="1" source="t_sys_reg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_screen">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_4" edge="1" parent="1" source="t_screen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="gw_screen">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_5_rej" edge="1" parent="1" source="gw_screen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#dc2626;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#dc2626;labelBackgroundColor=#f8fafc;" target="ev_reject_in" value="Отклонить">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_6_ok" edge="1" parent="1" source="gw_screen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#166534;labelBackgroundColor=#f8fafc;" target="t_assign_portfolio" value="В работу">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_7" edge="1" parent="1" source="t_assign_portfolio" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_sys_match">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="438" />
+              <mxPoint x="1100" y="1315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_8" edge="1" parent="1" source="t_sys_match" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_select_rev">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_9" edge="1" parent="1" source="t_select_rev" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="t_send_inv">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1310" y="632" />
+              <mxPoint x="1310" y="1283" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_10_resp" edge="1" parent="1" source="gw_wait" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#2563eb;strokeWidth=1.5;fontSize=11;fontColor=#1e40af;labelBackgroundColor=#ffffff;" target="t_respond" value="Ответ кандидата">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_11" edge="1" parent="1" source="t_respond" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="gw_accept_inv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_12_no" edge="1" parent="1" source="gw_accept_inv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#ea580c;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#c2410c;labelBackgroundColor=#ffffff;" target="t_select_rev" value="Отказ">
+          <mxGeometry relative="1" x="-0.0301" as="geometry">
+            <Array as="points">
+              <mxPoint x="1707" y="690" />
+              <mxPoint x="1170" y="690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_13_timeout" edge="1" parent="1" source="t_cancel21" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#dc2626;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#dc2626;labelBackgroundColor=#ffffff;" target="t_select_rev" value="Таймаут 21 дн. → новый кандидат">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1910" y="1427" />
+              <mxPoint x="1910" y="720" />
+              <mxPoint x="1225" y="720" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_14_yes" edge="1" parent="1" source="gw_accept_inv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#166534;labelBackgroundColor=#f8fafc;" target="t_review" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_15" edge="1" parent="1" source="t_review" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_eval_rev">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2030" y="750" />
+              <mxPoint x="2030" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_16" edge="1" parent="1" source="t_eval_rev" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="gw_agree">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_17_disagree" edge="1" parent="1" source="gw_agree" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#ea580c;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#c2410c;labelBackgroundColor=#ffffff;" target="t_select_rev" value="Нет (несогласие → другому рецензенту [FR-5.6])">
+          <mxGeometry relative="1" x="0.0402" as="geometry">
+            <Array as="points">
+              <mxPoint x="2180" y="620" />
+              <mxPoint x="2180" y="545" />
+              <mxPoint x="1180" y="545" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_18_agree" edge="1" parent="1" source="gw_agree" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#166534;labelBackgroundColor=#ffffff;" target="t_board_dec" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_19_sum" edge="1" parent="1" source="t_sys_summary" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=open;dashed=1;strokeColor=#ea580c;strokeWidth=1.5;" target="t_board_dec">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_20" edge="1" parent="1" source="t_board_dec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="gw_board">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_21_rej" edge="1" parent="1" source="gw_board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#dc2626;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#dc2626;labelBackgroundColor=#ffffff;" target="ev_reject_board" value="Отклонить">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2603" y="1070" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_22_addrev" edge="1" parent="1" source="gw_board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#ea580c;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#c2410c;labelBackgroundColor=#ffffff;" target="t_select_rev" value="На доп. рецензию [FR-6.2]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2467" y="1140" />
+              <mxPoint x="1930" y="1140" />
+              <mxPoint x="1930" y="565" />
+              <mxPoint x="1210" y="565" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_23_revise" edge="1" parent="1" source="gw_board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#92400e;labelBackgroundColor=#ffffff;" target="t_revise" value="На доработку [FR-6.3]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2467" y="500" />
+              <mxPoint x="2467" y="500" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_24_newround" edge="1" parent="1" source="t_revise" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#92400e;labelBackgroundColor=#ffffff;" target="t_review" value="Новый раунд [FR-7.2, FR-7.3]">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2140" y="178" />
+              <mxPoint x="2140" y="854" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_25_accept" edge="1" parent="1" source="gw_board" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#166534;labelBackgroundColor=#ffffff;" target="t_copyedit" value="Принять">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_26" edge="1" parent="1" source="t_copyedit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_sys_convert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_27" edge="1" parent="1" source="t_sys_convert" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;fontSize=11;fontColor=#334155;labelBackgroundColor=#ffffff;" target="t_manual_check" value="Черновик + отчёт">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_28" edge="1" parent="1" source="t_manual_check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="t_proof">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_29" edge="1" parent="1" source="t_proof" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.5;" target="gw_proof">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_30_fix" edge="1" parent="1" source="gw_proof" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#d97706;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#92400e;labelBackgroundColor=#ffffff;" target="t_manual_check" value="Нет (замечания)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="3277" y="255" />
+              <mxPoint x="2918" y="255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f_31_pub" edge="1" parent="1" source="gw_proof" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#16a34a;strokeWidth=1.5;fontSize=11;fontStyle=1;fontColor=#166534;labelBackgroundColor=#ffffff;" target="t_publish" value="Да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f_32_end" edge="1" parent="1" source="t_publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#16a34a;strokeWidth=1.5;" target="ev_end_pub">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
