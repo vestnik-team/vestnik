@@ -45,8 +45,8 @@ if [[ "$counts" != $'1\n1\n'* ]]; then
     printf '%s\n' 'Expected one journal at vestnik-it. Snapshot not changed.' >&2
     exit 1
 fi
-if [[ "$seed_dir" == seed && "$counts" != $'1\n1\n12\n1' ]]; then
-    printf '%s\n' 'Expected one journal at vestnik-it, 12 test accounts and at least three submissions with files. Seed not changed.' >&2
+if [[ "$seed_dir" == seed && "$counts" != $'1\n1\n25\n1' ]]; then
+    printf '%s\n' 'Expected one journal at vestnik-it, 25 test accounts and at least three submissions with files. Seed not changed.' >&2
     exit 1
 fi
 
