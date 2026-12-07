@@ -7,6 +7,7 @@ use PKP\config\ConfigParser;
 
 chdir('/var/www/html');
 require_once 'lib/pkp/classes/config/ConfigParser.php';
+require_once __DIR__ . '/migrations.php';
 
 // Apply only the team's settings. Keep installed, app_key and journal settings.
 function writeSettings(array $settings): void
@@ -127,6 +128,7 @@ if ($config['general']['installed'] ?? false) {
     }
     writeSettings($settings);
     registerPlugins($connection, $plugins);
+    applyPluginMigrations($connection, $plugins);
     echo "Existing OJS installation is ready.\n";
     exit(0);
 }
@@ -161,4 +163,5 @@ if (!$installer->execute() || !$installer->wroteConfig()) {
 // The installer writes a URL based on its CLI request. Restore the configured URL.
 writeSettings($settings);
 registerPlugins($connection, $plugins);
+applyPluginMigrations($connection, $plugins, cliReady: true);
 echo "OJS installed. Sign in with the administrator account from .env.\n";
