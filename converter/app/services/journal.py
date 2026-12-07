@@ -207,7 +207,8 @@ def format_body(blocks: list[dict], centered: set[str]) -> list[dict]:
 
 
 def apply_journal_layout(
-    ast: dict, document: Element, publication: PublicationDetails | None, messages: list[str]
+    ast: dict, document: Element, publication: PublicationDetails | None, messages: list[str],
+    *, semantic: dict | None = None,
 ) -> bool:
     blocks = ast["blocks"]
     texts = [normalized(text_of(block)) for block in blocks]
@@ -248,6 +249,16 @@ def apply_journal_layout(
 
     front, authors = masthead(blocks[first_title:first_abstract])
     primary_end = second_title if second_title is not None else body_start
+    if semantic is not None:
+        meta = semantic["meta"]
+        meta["title"] = {"t": "MetaInlines", "c": blocks[first_title]["c"]}
+        meta["author"] = {"t": "MetaList", "c": [
+            {"t": "MetaInlines", "c": author["c"]} for author in authors
+        ]}
+        abstract_end = next((i for i in range(first_abstract + 1, primary_end)
+                             if texts[i].casefold() in SUMMARY_LABELS), primary_end)
+        meta["abstract"] = {"t": "MetaBlocks", "c": blocks[first_abstract + 1:abstract_end]}
+        return True
     identification = blocks[:first_title]
     editor_note = "Исправления вносить в данный файл, изменения выделять цветом"
     removed_note = texts[0].casefold().rstrip(".") == editor_note.casefold()
