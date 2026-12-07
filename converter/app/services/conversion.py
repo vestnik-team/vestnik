@@ -100,7 +100,6 @@ def convert_docx(source: Path, result_dir: Path, work: Path, log_file: Path,
     if journal_layout:
         layout = [
             f"--include-in-header={JOURNAL_HEADER}", "--variable=classoption:twoside",
-            "--variable=geometry:inner=22mm,outer=32mm,top=29mm,bottom=32mm,headheight=13pt,headsep=15pt,footskip=16pt",
         ]
     run_command(
         ["pandoc", str(ast_path), "--from=json", "--to=latex", "--standalone", "--output=article.tex",

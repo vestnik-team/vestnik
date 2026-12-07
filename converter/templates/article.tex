@@ -1,0 +1,128 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper,twoside]{article}
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[main,import]{russian}
+\babelprovide[import]{english}
+\IfFontExistsTF{Times New Roman}{\babelfont{rm}{Times New Roman}}{%
+  \babelfont{rm}{Liberation Serif}}
+\usepackage{amsmath}
+\usepackage[math-style=ISO,bold-style=ISO]{unicode-math}
+\setmathfont{Latin Modern Math}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\input{manuscript-header.tex}
+\input{journal-header.tex}
+
+\begin{document}
+% Укажите реквизиты выпуска, если они назначены. Четвёртый аргумент — первая страница.
+\vestnikIssue{2026}{24}{3}{15}
+\vestnikMarks{Иванова А. П.}{Оценка погрешности измерений}
+\begin{vestnikIdentification}
+Научная статья
+
+\medskip
+УДК 004.9
+
+% DOI вписывается редакцией.
+\end{vestnikIdentification}
+
+\begin{vestnikTitle}
+Оценка погрешности измерений
+\end{vestnikTitle}
+\begin{vestnikAuthors}
+Анна Петровна Иванова\textsuperscript{1}
+\end{vestnikAuthors}
+\begin{vestnikAffiliations}
+\textsuperscript{1} Новосибирский государственный университет\\
+Новосибирск, Россия
+\end{vestnikAffiliations}
+\begin{vestnikSummary}
+\begin{vestnikSummaryLabel}Аннотация\end{vestnikSummaryLabel}
+\begin{vestnikSummaryText}
+На условном наборе измерений показан способ оценки средней абсолютной
+погрешности. Пример демонстрирует оформление формул, таблиц и рисунков.
+\end{vestnikSummaryText}
+\begin{vestnikSummaryLabel}Ключевые слова\end{vestnikSummaryLabel}
+\begin{vestnikSummaryText}
+погрешность измерений, обработка данных
+\end{vestnikSummaryText}
+\end{vestnikSummary}
+
+\vestnikNextLanguage
+\begin{otherlanguage}{english}
+\begin{vestnikTitle}
+Estimating Measurement Error
+\end{vestnikTitle}
+\begin{vestnikAuthors}
+Anna P. Ivanova\textsuperscript{1}
+\end{vestnikAuthors}
+\begin{vestnikAffiliations}
+\textsuperscript{1} Novosibirsk State University\\
+Novosibirsk, Russian Federation
+\end{vestnikAffiliations}
+\begin{vestnikSummary}
+\begin{vestnikSummaryLabel}Abstract\end{vestnikSummaryLabel}
+\begin{vestnikSummaryText}
+The mean absolute error is calculated for a sample dataset. This example
+demonstrates the layout of equations, tables, and figures.
+\end{vestnikSummaryText}
+\begin{vestnikSummaryLabel}Keywords\end{vestnikSummaryLabel}
+\begin{vestnikSummaryText}
+measurement error, data processing
+\end{vestnikSummaryText}
+\end{vestnikSummary}
+\end{otherlanguage}
+
+\section{Введение}
+Средняя абсолютная погрешность показывает, насколько в среднем отличаются
+измеренные значения от опорных. Общие правила оценки неопределённости
+измерений приведены в~[1].
+
+\section{Расчёт погрешности}
+Для набора из \(n\) измерений средняя абсолютная погрешность равна
+\begin{equation}
+\label{eq:mean-error}
+E = \frac{1}{n} \sum_{i=1}^{n} \lvert x_i - \hat{x}_i \rvert .
+\end{equation}
+В формуле~\eqref{eq:mean-error} значения \(x_i\) соответствуют измерениям,
+а \(\hat{x}_i\) обозначают опорные значения.
+
+\vestnikPlaceTable{%
+  \begin{vestnikTableLabel}\textit{Таблица 1}\end{vestnikTableLabel}
+  \begin{vestnikTableTitle}Пример измерений\end{vestnikTableTitle}
+  \begin{vestnikTableLabel}\textit{Table 1}\end{vestnikTableLabel}
+  \begin{vestnikTableTitle}Sample measurements\end{vestnikTableTitle}
+}{lrr}{\toprule Наблюдение & Измерение & Опорное значение\\ \midrule}
+{Первое & 11 & 10\\ Второе & 13 & 12\\ \bottomrule}
+
+\begin{vestnikFigure}
+% Для внешнего рисунка используйте \includegraphics[width=.6\linewidth]{image.pdf}.
+\setlength{\unitlength}{1mm}
+\begin{picture}(64,12)
+  \put(0,0){\framebox(26,11){Измерение}}
+  \put(26,5.5){\vector(1,0){12}}
+  \put(38,0){\framebox(26,11){Проверка}}
+\end{picture}
+
+\textbf{Рис. 1.} Схема обработки измерений
+
+\textbf{Fig. 1.} Steps in measurement processing
+\end{vestnikFigure}
+
+\section{Список литературы}
+\begin{vestnikBibliography}
+\item \textbf{Joint Committee for Guides in Metrology.}
+Evaluation of measurement data: Guide to the expression of uncertainty
+in measurement. JCGM~100:2008.
+\end{vestnikBibliography}
+
+\begin{otherlanguage}{english}
+\section{References}
+\begin{vestnikBibliography}
+\item \textbf{Joint Committee for Guides in Metrology.}
+\textit{Evaluation of measurement data: Guide to the expression of uncertainty
+in measurement.} JCGM~100:2008.
+\end{vestnikBibliography}
+\end{otherlanguage}
+\end{document}

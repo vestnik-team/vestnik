@@ -207,7 +207,7 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
         self.assertFalse(has_full_grid(table, word, inherited))
 
     def test_journal_layout_uses_word_structure_and_explicit_issue_data(self):
-        markdown = """
+        markdown = r"""
 [Исправления вносить в данный файл, изменения выделять цветом]{.mark}
 
 Научная статья
@@ -239,6 +239,19 @@ Abstract text.
 # Введение
 
 Основной текст.
+
+# Список литературы
+
+3. **Автор А. А.** Длинная библиографическая запись для проверки оформления списка.
+4. **Другой автор Б. Б.** Ещё одна запись.
+
+# References
+
+\[7\] **Author A. A.** An entry entered as a Word paragraph.
+
+# Информация об авторах
+
+Биографические сведения.
 
 [^note]: Текст сноски.
 """
@@ -278,6 +291,11 @@ Abstract text.
             self.assertIn(r"\vestnikMarks{Петров И. И.}{Заголовок статьи}", tex)
             self.assertIn(r"\vestnikNextLanguage", tex.split(r"\begin{document}", 1)[1])
             self.assertIn(details.doi, tex)
+            self.assertIn(r"\begin{vestnikBibliography}[start=3]", tex)
+            self.assertIn(r"\item[7.]", tex)
+            self.assertEqual(tex.count(r"\end{vestnikBibliography}"), 2)
+            self.assertIn("Author A. A.", tex)
+            self.assertIn("Биографические сведения.", tex)
             self.assertNotIn("хх-хх", tex)
             self.assertNotIn("Исправления вносить", tex)
             self.assertNotIn("Missing character:", Path(result["log_path"]).read_text(encoding="utf-8"))

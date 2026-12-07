@@ -176,6 +176,7 @@ def row_inlines(rows, grid):
             for paragraph_index, paragraph in enumerate(cell[4]):
                 if paragraph_index:
                     result.append(raw(r"\newline{} ", inline=True))
+                result.append(raw(r"\hspace{0pt}", inline=True))
                 result.extend(paragraph["c"])
         result.append(raw(r"\tabularnewline" + (r"\hline" if grid else "") + "\n", inline=True))
     return result
