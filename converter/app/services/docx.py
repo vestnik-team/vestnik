@@ -52,6 +52,7 @@ def pandoc_nodes(value):
 def prepare_docx_ast(
     source: Path, ast_path: Path, log_file: Path, result_dir: Path,
     publication: PublicationDetails | None = None,
+    jats_ast_path: Path | None = None,
 ) -> tuple[str, bool]:
     """Готовит рисунки для XeLaTeX и отмечает возможные потери формул."""
     ast = json.loads(ast_path.read_text(encoding="utf-8"))
@@ -63,7 +64,6 @@ def prepare_docx_ast(
     for node in pandoc_nodes(ast):
         if node.get("t") == "Math":
             math.append(node["c"][1])
-            node["c"][1] = LOWERCASE_GREEK.sub(r"\\symup{\g<0>}", node["c"][1])
         elif node.get("t") == "Image":
             image_count += 1
             target = node["c"][2]
@@ -123,6 +123,14 @@ def prepare_docx_ast(
                 f"Возможно потеряно оформление формул ({label}): Word — {count}, Pandoc — {converted}."
             )
     messages = []
+    semantic = {"pandoc-api-version": ast.get("pandoc-api-version"), "meta": dict(ast.get("meta", {})),
+                "blocks": ast["blocks"]}
+    if jats_ast_path is not None:
+        apply_journal_layout({"blocks": ast["blocks"]}, main, None, [], semantic=semantic)
+        jats_ast_path.write_text(json.dumps(semantic, ensure_ascii=False), encoding="utf-8")
+    for node in pandoc_nodes(ast):
+        if node.get("t") == "Math":
+            node["c"][1] = LOWERCASE_GREEK.sub(r"\\symup{\g<0>}", node["c"][1])
     mark_word_grids(ast["blocks"], main, styles, WORD_NS)
     journal_layout = apply_journal_layout(ast, main, publication, messages)
     ast["blocks"] = format_tables(ast["blocks"], pandoc_nodes)

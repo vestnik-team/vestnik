@@ -1,6 +1,8 @@
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, StringConstraints, model_validator
 
 
 class JobStatus(str, Enum):
@@ -31,3 +33,24 @@ class PublicationDetails(BaseModel):
         if self.last_page is not None and self.last_page < self.first_page:
             raise ValueError("last_page must be at least first_page")
         return self
+
+
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)]
+
+
+class ArticleAuthor(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    given_names: ShortText
+    surname: ShortText
+    affiliation: ShortText | None = None
+
+
+class ArticleMetadata(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: ShortText | None = None
+    authors: list[ArticleAuthor] = Field(default_factory=list, max_length=100)
+    abstract: str | None = Field(default=None, max_length=16000)
+    keywords: list[ShortText] = Field(default_factory=list, max_length=50)
+    language: str | None = Field(default=None, pattern=r"^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$", max_length=35)

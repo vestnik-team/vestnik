@@ -10,7 +10,7 @@ from rq.exceptions import NoSuchJobError
 from rq.job import Job
 
 from app.config import settings
-from app.models import JobResponse, JobStatus, PublicationDetails
+from app.models import ArticleMetadata, JobResponse, JobStatus, PublicationDetails
 from app.queue import job_queue
 from app.services.conversion import JOB_TIMEOUT_SECONDS, RESULTS_DIR, build_result_archive
 from app.worker.tasks import process_conversion
@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 UPLOAD_DIR = Path(settings.storage_dir) / "uploads"
 MAX_FILE_SIZE = settings.max_file_size
 
-ALLOWED_EXTENSIONS = {".docx", ".tex"}
+ALLOWED_EXTENSIONS = {".docx", ".tex", ".zip"}
 
 
 @router.post(
@@ -41,25 +41,38 @@ def create_job(
         ),
         json_schema_extra={"example": ""},
     ),
+    metadata: str = Form(
+        "",
+        description="Необязательный JSON с полями title, authors, abstract, keywords, language. Для черновика поле можно оставить пустым.",
+        json_schema_extra={"example": ""},
+    ),
 ):
     extension = Path(file.filename or "").suffix.lower()
 
     if extension not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Поддерживаются только файлы DOCX и TEX",
+            detail="Поддерживаются файлы DOCX, TEX и ZIP с LaTeX-проектом",
         )
 
     publication_data = None
     if publication.strip():
-        if extension != ".docx":
-            raise HTTPException(status_code=400, detail="Данные выпуска поддерживаются только для DOCX")
         try:
             publication_data = PublicationDetails.model_validate_json(publication).model_dump()
         except ValidationError as error:
             raise HTTPException(
                 status_code=422,
                 detail="Оставьте publication пустым для черновика или передайте JSON с данными выпуска",
+            ) from error
+
+    metadata_data = None
+    if metadata.strip():
+        try:
+            metadata_data = ArticleMetadata.model_validate_json(metadata).model_dump()
+        except ValidationError as error:
+            raise HTTPException(
+                status_code=422,
+                detail="Передайте в metadata JSON с метаданными статьи по схеме из README",
             ) from error
 
     job_id = str(uuid.uuid4())
@@ -106,6 +119,7 @@ def create_job(
             result_ttl=settings.job_retention_seconds,
             failure_ttl=settings.job_retention_seconds,
             publication_data=publication_data,
+            metadata_data=metadata_data,
         )
     except RedisError as error:
         # При потере ответа Redis задание могло успеть попасть в очередь.
@@ -155,6 +169,20 @@ def read_job(job_id: str) -> JobResponse:
 @router.get("/jobs/{jobId}", response_model=JobResponse, response_model_exclude_none=True)
 def get_job_status(jobId: str):
     return read_job(jobId)
+
+
+@router.get("/jobs/{jobId}/log", response_class=FileResponse)
+def get_job_log(jobId: str):
+    job = read_job(jobId)
+    if job.status not in {JobStatus.DONE, JobStatus.FAILED}:
+        raise HTTPException(status_code=409, detail="Лог доступен после завершения обработки")
+    path = RESULTS_DIR / jobId / "log.txt"
+    if not path.is_file() or path.is_symlink():
+        raise HTTPException(status_code=410, detail="Лог отсутствует")
+    return FileResponse(
+        path, media_type="text/plain", filename=f"article-{jobId}.log.txt",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.get(

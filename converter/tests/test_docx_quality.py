@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import subprocess
 import tempfile
 import unittest
@@ -81,6 +82,11 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
                 self.assertEqual(archive.read(jpeg), (root / "sample.jpg").read_bytes())
                 self.assertIn(preview, tex)
                 self.assertIn(jpeg, tex)
+                xml = ElementTree.fromstring(archive.read("article.xml"))
+                self.assertIsNotNone(xml.find(".//{http://www.w3.org/1998/Math/MathML}mfrac"))
+                links = [graphic.get("{http://www.w3.org/1999/xlink}href") for graphic in xml.findall(".//graphic")]
+                self.assertIn(preview, links)
+                self.assertIn(jpeg, links)
                 with Image.open(io.BytesIO(archive.read(preview))) as image:
                     self.assertEqual(image.size, (450, 180))
                     self.assertEqual(image.getpixel((0, 0)), (0, 0, 128))
@@ -98,6 +104,39 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
             self.assertIn("корни", warnings)
             self.assertIn("матрицы", warnings)
             self.assertIn("Возможно пропущен рисунок", warnings)
+
+    def test_accepts_word_revisions_and_exports_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(
+                ["pandoc", "--from=markdown", "--output=original.docx"], cwd=root,
+                input=b"# Draft article\n\nReviewMarker\n\n# References\n\n1. Smith. Example reference.\n",
+                check=True,
+            )
+            source = root / "review.docx"
+            with ZipFile(root / "original.docx") as original, ZipFile(source, "w") as reviewed:
+                for item in original.infolist():
+                    contents = original.read(item)
+                    if item.filename == "word/document.xml":
+                        contents, replacements = re.subn(
+                            rb"<w:r>(?:(?!</w:r>).)*<w:t(?: [^>]*)?>ReviewMarker</w:t>\s*</w:r>",
+                            b'<w:del w:id="1" w:author="Reviewer"><w:r><w:delText>RemovedWords</w:delText></w:r></w:del>'
+                            b'<w:ins w:id="2" w:author="Reviewer"><w:r><w:t>AcceptedWords</w:t></w:r></w:ins>',
+                            contents, flags=re.S,
+                        )
+                        self.assertEqual(replacements, 1)
+                    reviewed.writestr(item, contents)
+            with patch.object(conversion, "RESULTS_DIR", root / "results"):
+                result = conversion.convert_document("review", str(source))
+            with ZipFile(result["archive_path"]) as archive:
+                for name in ("article.tex", "article.xml"):
+                    article = archive.read(name).decode()
+                    self.assertIn("AcceptedWords", article)
+                    self.assertNotIn("RemovedWords", article)
+                xml = ElementTree.fromstring(archive.read("article.xml"))
+                citation = xml.find(".//ref-list/ref")
+                self.assertIsNotNone(citation, archive.read("article.xml").decode())
+                self.assertIn("Example reference", "".join(citation.itertext()))
 
     def test_preserves_word_grid_and_keeps_small_tables_together(self):
         header = "| Длина | Режим | Порог |\n|---:|:---|---:|\n"
