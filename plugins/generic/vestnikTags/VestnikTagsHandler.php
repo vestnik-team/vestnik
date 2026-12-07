@@ -87,7 +87,7 @@ class VestnikTagsHandler extends Handler
                 return;
             }
 
-            if ($action !== 'confirm') {
+            if (!in_array($action, ['confirm', 'preview'], true)) {
                 http_response_code(400);
                 return;
             }
@@ -105,6 +105,26 @@ class VestnikTagsHandler extends Handler
                     http_response_code(400);
                     return;
                 }
+            }
+
+            // Пересчитываем рецензентов без сохранения тегов.
+            if ($action === 'preview') {
+                $reviewerSuggester = new ReviewerSuggester($tags);
+
+                $matchedReviewers = $reviewerSuggester->suggestReviewers(
+                    (int) $context->getId(),
+                    $submissionId,
+                    $selectedTags
+                );
+
+                header('Content-Type: application/json; charset=utf-8');
+
+                echo json_encode(
+                    $matchedReviewers,
+                    JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
+                );
+
+                return;
             }
 
             // Сохраняем предложения отдельно от подтверждённых тегов.
@@ -209,6 +229,53 @@ class VestnikTagsHandler extends Handler
 const form = document.getElementById('tag-form');
 const select = document.getElementById('extra-tag');
 
+let previewRequest = 0;
+
+// Обновляет список рецензентов по выбранным тегам.
+async function updateReviewers() {
+    const requestId = ++previewRequest;
+    const container = document.getElementById('reviewer-results');
+
+    const data = new FormData(form);
+    data.set('tagAction', 'preview');
+
+    try {
+        const response = await fetch(window.location.href, {
+            method: 'POST',
+            body: data
+        });
+
+        if (!response.ok) {
+            throw new Error('Preview failed');
+        }
+
+        const reviewers = await response.json();
+
+        if (!Array.isArray(reviewers)) {
+            throw new Error('Invalid response');
+        }
+
+        // Игнорируем устаревшие ответы при быстром изменении тегов.
+        if (requestId !== previewRequest) return;
+
+        container.textContent = reviewers.length
+            ? JSON.stringify(reviewers, null, 4)
+            : 'Подходящие рецензенты не найдены';
+
+    } catch (error) {
+        if (requestId !== previewRequest) return;
+
+        container.textContent = 'Не удалось обновить список рецензентов.';
+    }
+}
+
+// Пересчитываем список при установке или снятии галочки.
+form.addEventListener('change', event => {
+    if (event.target.name === 'confirmedTags[]') {
+        updateReviewers();
+    }
+});
+
 document.getElementById('add-tag').addEventListener('click', () => {
     if (!select.value) return;
 
@@ -228,6 +295,8 @@ document.getElementById('add-tag').addEventListener('click', () => {
 
     option.remove();
     select.value = '';
+
+    updateReviewers();
 });
 </script>
 HTML;
@@ -299,11 +368,19 @@ HTML;
             $effectiveTags
         );
 
+        echo '<h2>Подходящие рецензенты</h2>';
+        echo '<pre id="reviewer-results" aria-live="polite">';
+
         if ($matchedReviewers === []) {
-            echo '<h2>Подходящие рецензенты не найдены</h2>';
+            echo 'Подходящие рецензенты не найдены';
         } else {
-            $this->printJson('Подходящие рецензенты', $matchedReviewers);
+            echo htmlspecialchars(json_encode(
+                $matchedReviewers,
+                JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+            ));
         }
+
+        echo '</pre>';
     }
 
     // Выводит данные для проверки работы плагина.
