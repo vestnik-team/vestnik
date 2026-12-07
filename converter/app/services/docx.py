@@ -6,6 +6,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from app.models import PublicationDetails
+from app.services.equations import format_numbered_equations
 from app.services.journal import apply_journal_layout
 from app.services.tables import format_tables, mark_word_grids
 
@@ -138,7 +139,10 @@ def prepare_docx_ast(
             node["c"][1] = LOWERCASE_GREEK.sub(r"\\symup{\g<0>}", node["c"][1])
     mark_word_grids(ast["blocks"], main, styles, WORD_NS)
     journal_layout = apply_journal_layout(ast, main, publication, messages)
-    ast["blocks"] = format_tables(ast["blocks"], pandoc_nodes)
+    blocks, numbered_equations = format_numbered_equations(ast["blocks"])
+    ast["blocks"] = format_tables(blocks, pandoc_nodes)
+    if numbered_equations:
+        messages.append(f"Отдельные формулы с номерами из DOCX: {numbered_equations}.")
     if publication is not None and not journal_layout:
         warnings.append("Данные выпуска переданы, но структуру журнальной шапки в DOCX распознать не удалось.")
     if warnings or messages:
