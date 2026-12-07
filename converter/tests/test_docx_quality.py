@@ -18,6 +18,39 @@ from app.services.tables import has_full_grid
 
 
 class DocxQualityTest(unittest.TestCase):
+    def test_manual_equation_numbers_move_to_display_tags(self):
+        markdown = r"""
+Обычная ссылка на формулу (1).
+
+*Precision~weak~* = TP~weak~ / (TP~weak~ + FP~weak~) (1)
+
+$x_i = y_i$
+
+&#40;2&#41;
+
+Ссылка на $x_i$ в предложении (3)
+
+*f~i~* = g(4)
+
+$$z_i = w_i$$
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "formulas.docx"
+            subprocess.run(["pandoc", "-o", str(source)], input=markdown.encode(), check=True)
+            with patch.object(conversion, "RESULTS_DIR", root / "results"):
+                result = conversion.convert_document("equations", str(source))
+
+            tex = Path(result["tex_path"]).read_text(encoding="utf-8")
+            body = tex.split(r"\begin{document}", 1)[1]
+            self.assertEqual(body.count(r"\begin{equation*}"), 2, body)
+            self.assertIn(r"\tag{1}", tex)
+            self.assertIn(r"\tag{2}", tex)
+            self.assertIn("Обычная ссылка на формулу (1).", tex)
+            self.assertIn("в предложении (3)", tex)
+            self.assertIn("g(4)", tex)
+            self.assertTrue(Path(result["pdf_path"]).read_bytes().startswith(b"%PDF-"))
+
     def make_document(self, folder: Path) -> Path:
         Image.new("RGB", (450, 180), "navy").save(folder / "sample.tiff")
         Image.new("RGB", (160, 240), "maroon").save(folder / "sample.jpg")
