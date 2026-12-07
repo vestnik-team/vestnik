@@ -34,6 +34,9 @@ RUN curl -fL \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# В Debian Bookworm libseccomp уже присутствует в базовом образе.
+RUN python -c "import ctypes; ctypes.CDLL('libseccomp.so.2')"
+
 # Исходный код
 COPY app ./app
 
