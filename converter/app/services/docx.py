@@ -32,6 +32,9 @@ MATH_MARKERS = {
     "sSub": ("нижние индексы", re.compile(r"(?<!\\)_")),
     "sSup": ("верхние индексы", re.compile(r"(?<!\\)\^")),
 }
+DETACHED_MATH_ACCENT = re.compile(
+    r"\\mathit\{([A-Za-z])\\(hat|widehat|bar|overline|vec|tilde|dot|ddot)\{\}\}"
+)
 
 
 class DocxContentError(ValueError):
@@ -63,6 +66,8 @@ def prepare_docx_ast(
     raster_previews = {}
     for node in pandoc_nodes(ast):
         if node.get("t") == "Math":
+            # Word может вернуть диакритику и основание в одном текстовом фрагменте.
+            node["c"][1] = DETACHED_MATH_ACCENT.sub(r"\\\2{\\mathit{\1}}", node["c"][1])
             math.append(node["c"][1])
         elif node.get("t") == "Image":
             image_count += 1

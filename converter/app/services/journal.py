@@ -13,6 +13,9 @@ DOI = re.compile(r"10\.25205/1818-7900-[0-9xXхХ-]+")
 PAGE_PLACEHOLDER = re.compile(r"[xXхХ]{2}\s*[-–—]\s*[xXхХ]{2}")
 FIGURE_LABEL = re.compile(r"^(?:Рис\.|Fig\.)\s*\d+", re.IGNORECASE)
 TABLE_LABEL = re.compile(r"^(?:Таблица|Table)\s*\d+[.]?$", re.IGNORECASE)
+REFERENCE_HEADINGS = {"список литературы", "литература", "references", "bibliography",
+                      "список литературы / references", "литература / references"}
+REFERENCE_NUMBER = re.compile(r"(?:\d+[.)]|\[\d+\])")
 FULL_RUSSIAN_NAME = re.compile(r"^([А-ЯЁ][а-яё-]+) ([А-ЯЁ][а-яё-]+) ([А-ЯЁ][а-яё-]+)$")
 
 
@@ -159,12 +162,49 @@ def summary(blocks: list[dict]) -> list[dict]:
     return wrap("vestnikSummary", result)
 
 
+def bibliography(blocks: list[dict], pos: int) -> tuple[list[dict], int]:
+    """Подхватывает список Word и записи, пронумерованные вручную."""
+    first = blocks[pos]
+    if first["t"] == "OrderedList":
+        start, items = first["c"][0][0], first["c"][1]
+        contents = [raw(rf"\begin{{vestnikBibliography}}[start={start}]")]
+        for entry in items:
+            contents.extend([raw(r"\item"), *entry])
+        contents.append(raw(r"\end{vestnikBibliography}"))
+        return contents, pos + 1
+
+    items = []
+    end = pos
+    while end < len(blocks):
+        block = blocks[end]
+        if block["t"] not in {"Para", "Plain"} or len(block["c"]) < 3:
+            break
+        number, space, *entry = block["c"]
+        if number["t"] != "Str" or not REFERENCE_NUMBER.fullmatch(number["c"]) or space["t"] != "Space":
+            break
+        label = str(int(re.search(r"\d+", number["c"])[0])) + "."
+        items.extend([raw(rf"\item[{label}]"), {"t": "Para", "c": entry}])
+        end += 1
+    return wrap("vestnikBibliography", items), end
+
+
 def format_body(blocks: list[dict], centered: set[str]) -> list[dict]:
     result = []
     pos = 0
     while pos < len(blocks):
         block = blocks[pos]
         text = normalized(text_of(block))
+        if (
+            text.casefold() in REFERENCE_HEADINGS
+            and block["t"] in {"Header", "Para", "Plain"}
+            and pos + 1 < len(blocks)
+        ):
+            entries, end = bibliography(blocks, pos + 1)
+            if entries:
+                heading = [block] if block["t"] == "Header" else wrap("vestnikSection", [block])
+                result.extend([*heading, *entries])
+                pos = end
+                continue
         if block["t"] in {"Para", "Plain"} and len(block["c"]) == 1 and block["c"][0]["t"] == "Image":
             end = pos + 1
             while end < len(blocks) and FIGURE_LABEL.match(normalized(text_of(blocks[end]))):

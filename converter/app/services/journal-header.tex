@@ -1,6 +1,10 @@
 % Макет опубликованных статей «Вестника НГУ. Серия: Информационные технологии».
+\usepackage{geometry}
+\geometry{a4paper,twoside,inner=22mm,outer=32mm,top=29mm,bottom=32mm,%
+  headheight=13pt,headsep=15pt,footskip=16pt}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
+\usepackage{enumitem}
 \IfFontExistsTF{AG Fatum}{\newfontfamily\vestnikSans[Scale=1]{AG Fatum}}{%
   \newfontfamily\vestnikSans[Scale=1]{Liberation Sans}}
 \titleformat{\section}[block]{\centering\bfseries\fontsize{12}{14}\selectfont}{}{0pt}{}
@@ -115,3 +119,8 @@
 \newenvironment{vestnikTableTitle}{%
   \par\begingroup\centering\fontsize{9}{11}\selectfont\parindent=0pt
 }{\par\endgroup\par\nopagebreak[4]}
+% Номер у левого края; продолжение записи на одной вертикали с её текстом.
+\newlist{vestnikBibliography}{enumerate}{1}
+\setlist[vestnikBibliography]{label=\arabic*.,align=left,leftmargin=20pt,%
+  labelwidth=16pt,labelsep=4pt,itemindent=0pt,topsep=0pt,itemsep=0pt,%
+  parsep=0pt,partopsep=0pt,before=\setlength{\emergencystretch}{3em}}
