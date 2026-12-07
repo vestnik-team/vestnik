@@ -12,6 +12,10 @@ class TexQualityTest(unittest.TestCase):
         document = r"""
 \documentclass[twoside]{article}
 \usepackage{fancyhdr}
+\usepackage{shellesc}
+\ifnum\ShellEscapeStatus=0\relax\else
+  \PackageError{sandbox-check}{Shell escape must be disabled}{}
+\fi
 \fancypagestyle{authored}{%
   \fancyhf{}
   \fancyhead[LE,RO]{\thepage}

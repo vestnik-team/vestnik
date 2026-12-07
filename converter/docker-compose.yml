@@ -44,10 +44,22 @@ services:
     build: .
     image: vestnik-converter:latest
     command: rq worker conversion --url redis://redis:6379/0
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1024m
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=384m,mode=1777
     networks:
       - converter_queue
     environment:
       CONVERTER_REDIS_URL: redis://redis:6379/0
+      CONVERTER_TEX_TIMEOUT_SECONDS: ${CONVERTER_TEX_TIMEOUT_SECONDS:-60}
+      CONVERTER_TEX_MEMORY_MB: ${CONVERTER_TEX_MEMORY_MB:-512}
     volumes:
       - converter_storage:/app/storage
     depends_on:

@@ -2,7 +2,10 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
+import sys
+from contextlib import suppress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
@@ -22,6 +25,7 @@ JOB_TIMEOUT_SECONDS = 9 * TIMEOUT_SECONDS + 60
 RESULT_FILES = ("article.tex", "article.pdf", "log.txt")
 MANUSCRIPT_HEADER = Path(__file__).with_name("manuscript-header.tex")
 JOURNAL_HEADER = Path(__file__).with_name("journal-header.tex")
+TEX_SANDBOX = Path(__file__).with_name("tex_sandbox.py")
 
 
 def build_result_archive(result_dir: Path, *, include_media: bool, require_xml: bool = False) -> Path:
@@ -50,29 +54,56 @@ def build_result_archive(result_dir: Path, *, include_media: bool, require_xml: 
     return archive_path
 
 
-def run_command(command: list[str], log_file: Path, cwd: Path, env: dict[str, str] | None = None) -> None:
+def run_command(
+    command: list[str], log_file: Path, cwd: Path,
+    *, timeout: int = TIMEOUT_SECONDS, tex_work: Path | None = None,
+) -> None:
     """Записывает диагностический вывод и ограничивает время внешнего процесса."""
     with log_file.open("a", encoding="utf-8") as log:
         log.write(f"\n$ {subprocess.list2cmdline(command)}\nWorking directory: {cwd}\n")
         log.flush()
         offset = log.tell()
+        arguments = command
+        env = None
+        if tex_work is not None:
+            executable = shutil.which(command[0], path=os.defpath)
+            if executable is None:
+                raise ConversionError(f"Инструмент {command[0]} отсутствует на воркере")
+            arguments = [
+                sys.executable, str(TEX_SANDBOX), str(tex_work), str(os.getpid()), str(settings.tex_memory_mb),
+                executable, *command[1:],
+            ]
+            env = {
+                "PATH": os.defpath, "HOME": str(tex_work), "TMPDIR": str(tex_work), "LANG": "C.UTF-8",
+                "openin_any": "p", "openout_any": "p",
+            }
         try:
-            result = subprocess.run(
-                command, cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=TIMEOUT_SECONDS,
-            )
+            with subprocess.Popen(
+                arguments, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                start_new_session=True,
+            ) as process:
+                try:
+                    returncode = process.wait(timeout=timeout)
+                except BaseException:
+                    with suppress(ProcessLookupError):
+                        os.killpg(process.pid, signal.SIGKILL)
+                    process.wait()
+                    raise
         except subprocess.TimeoutExpired as error:
-            log.write("ERROR: command timed out\n")
+            log.write(f"ERROR: {command[0]} превысил лимит {timeout} с. Группа процессов завершена.\n")
             raise ConversionError(f"Превышено время выполнения {command[0]}") from error
         except FileNotFoundError as error:
             raise ConversionError(f"Инструмент {command[0]} отсутствует на воркере") from error
 
-    if result.returncode == 0:
+    if returncode == 0:
         return
 
     with log_file.open("rb") as log:
         end = log.seek(0, os.SEEK_END)
         log.seek(max(offset, end - 32768))
         output = log.read().decode("utf-8", errors="replace")
+    if tex_work is not None and returncode == 125 and "Sandbox setup failed:" in output:
+        raise ConversionError("Не удалось включить изоляцию LaTeX. Подробности в логе")
     if command[0] == "xelatex":
         missing = re.search(r"(?:LaTeX Error: File |I can't find file )['\x60]([^'\r\n]{1,200})'", output)
         if missing:
@@ -82,7 +113,7 @@ def run_command(command: list[str], log_file: Path, cwd: Path, env: dict[str, st
             raise ConversionError(f"Не найден файл LaTeX-проекта: {name}")
         if "Undefined control sequence" in output:
             raise ConversionError("Обнаружена неизвестная команда LaTeX. Имя команды и строка указаны в логе")
-    raise ConversionError(f"{command[0]} не смог обработать документ (код {result.returncode}). Подробности в логе")
+    raise ConversionError(f"{command[0]} не смог обработать документ (код {returncode}). Подробности в логе")
 
 
 def convert_docx(source: Path, result_dir: Path, work: Path, log_file: Path,
@@ -200,22 +231,26 @@ def compile_pdf(entry: Path, tex_root: Path, work: Path, result_dir: Path, log_f
     header = pdf_metadata(metadata, publication)
     if header:
         build_entry.write_text(header + read_tex(build_entry), encoding="utf-8")
-    tex_env = {**os.environ, "openin_any": "p", "openout_any": "p"}
-    latex = ["xelatex", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", "-jobname=article",
-             "-output-directory", ".", f"./{build_entry.name}"]
+    latex = ["xelatex", "-no-pdf", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape",
+             "-jobname=article", "-output-directory", ".", f"./{build_entry.name}"]
     cwd = build_entry.parent
-    run_command(latex, log_file, cwd, tex_env)
+
+    def compile_step(command: list[str]) -> None:
+        run_command(command, log_file, cwd, timeout=settings.tex_timeout_seconds, tex_work=build)
+
+    compile_step(latex)
     aux = cwd / "article.aux"
     if (cwd / "article.bcf").is_file():
-        run_command(["biber", "--validate-datamodel", "article"], log_file, cwd, tex_env)
-        run_command(latex, log_file, cwd, tex_env)
+        compile_step(["biber", "--validate-datamodel", "article"])
+        compile_step(latex)
     elif aux.is_file() and r"\bibdata{" in aux.read_text(encoding="utf-8", errors="replace"):
-        run_command(["bibtex", "article"], log_file, cwd, tex_env)
-        run_command(latex, log_file, cwd, tex_env)
-    run_command(latex, log_file, cwd, tex_env)
+        compile_step(["bibtex", "article"])
+        compile_step(latex)
+    compile_step(latex)
+    compile_step(["xdvipdfmx", "-o", "article.pdf", "article.xdv"])
     pdf = cwd / "article.pdf"
     if not pdf.is_file():
-        raise ConversionError("XeLaTeX не создал PDF")
+        raise ConversionError("Не удалось создать PDF из результата XeLaTeX")
     shutil.copyfile(pdf, result_dir / "article.pdf")
 
 
@@ -234,31 +269,36 @@ def convert_document(job_id: str, file_path: str, publication: PublicationDetail
     try:
         if not source.is_file():
             raise ConversionError("Загруженный файл не найден")
-        with TemporaryDirectory(dir=result_dir) as tmp:
+        with TemporaryDirectory(prefix="vestnik-tex-") as tmp:
             work = Path(tmp)
+            staging = work / "output"
+            staging.mkdir()
             language = None
-            tex_root = result_dir
+            tex_root = staging
+            staged_tex = staging / tex_file.name
             if extension == ".docx":
-                ast_path, language = convert_docx(source, result_dir, work, log_file, publication)
-                entry = tex_file
+                ast_path, language = convert_docx(source, staging, work, log_file, publication)
+                entry = staged_tex
             else:
                 if extension == ".zip":
-                    tex_root = result_dir / "project"
+                    tex_root = staging / "project"
                     tex_root.mkdir()
                     entry = unpack_latex_project(source, tex_root)
                     with log_file.open("a", encoding="utf-8") as log:
-                        log.write(f"INFO: Главный файл LaTeX: {entry.relative_to(result_dir).as_posix()}\n")
+                        log.write(f"INFO: Главный файл LaTeX: {entry.relative_to(staging).as_posix()}\n")
                 elif extension == ".tex":
-                    entry = tex_file
-                    shutil.copyfile(source, tex_file)
+                    entry = staged_tex
+                    shutil.copyfile(source, staged_tex)
                 else:
                     raise ConversionError("Поддерживаются файлы DOCX, TEX и ZIP с LaTeX-проектом")
                 if extension == ".zip":
-                    shutil.copyfile(entry, tex_file)
-                ast_path = latex_ast(entry, tex_root, result_dir, work, log_file)
+                    shutil.copyfile(entry, staged_tex)
+                ast_path = latex_ast(entry, tex_root, staging, work, log_file)
 
-            compile_pdf(entry, tex_root, work, result_dir, log_file, metadata, publication)
-            write_jats(ast_path, result_dir, log_file, metadata, publication, language, is_docx=extension == ".docx")
+            compile_pdf(entry, tex_root, work, staging, log_file, metadata, publication)
+            write_jats(ast_path, staging, log_file, metadata, publication, language, is_docx=extension == ".docx")
+            for path in staging.iterdir():
+                shutil.move(path, result_dir / path.name)
 
         archive_path = build_result_archive(result_dir, include_media=extension == ".docx", require_xml=True)
         return {
