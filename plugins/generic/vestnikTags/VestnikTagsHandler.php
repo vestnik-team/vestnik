@@ -4,7 +4,7 @@ namespace APP\plugins\generic\vestnikTags;
 
 use APP\facades\Repo;
 use APP\handler\Handler;
-use PKP\security\authorization\ContextAccessPolicy;
+use PKP\security\authorization\SubmissionAccessPolicy;
 use PKP\security\Role;
 use APP\plugins\generic\vestnikTags\classes\TagSuggester;
 use APP\plugins\generic\vestnikTags\classes\TagStorage;
@@ -18,15 +18,24 @@ class VestnikTagsHandler extends Handler
     {
         parent::__construct();
         $this->plugin = $plugin;
+
         $this->addRoleAssignment(
-            [Role::ROLE_ID_MANAGER, Role::ROLE_ID_SITE_ADMIN],
+            [
+                Role::ROLE_ID_MANAGER,
+                Role::ROLE_ID_SUB_EDITOR,
+                Role::ROLE_ID_SITE_ADMIN,
+            ],
             ['index']
         );
     }
 
+    // Проверяет права пользователя на доступ к статье.
     public function authorize($request, &$args, $roleAssignments)
     {
-        $this->addPolicy(new ContextAccessPolicy($request, $roleAssignments));
+        $this->addPolicy(
+            new SubmissionAccessPolicy($request, $args, $roleAssignments)
+        );
+
         return parent::authorize($request, $args, $roleAssignments);
     }
 
