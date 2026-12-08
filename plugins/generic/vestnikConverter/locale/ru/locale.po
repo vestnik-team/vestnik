@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "plugins.generic.vestnikConverter.displayName"
+msgstr "Вестник — конвертация статей"
+
+msgid "plugins.generic.vestnikConverter.description"
+msgstr "Подключает сервис конвертации рукописей к OJS."
