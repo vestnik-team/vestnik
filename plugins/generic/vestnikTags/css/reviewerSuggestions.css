@@ -1,0 +1,89 @@
+.vestnik-reviewers {
+    background: #fff;
+    padding: 24px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.vestnik-reviewers h1 {
+    font-size: 24px;
+    margin: 20px 0;
+}
+
+.vestnik-reviewers h2 {
+    font-size: 18px;
+    margin: 20px 0;
+}
+
+.vestnik-reviewers h3 {
+    margin: 16px 0;
+}
+
+.vestnik-reviewers form {
+    padding: 20px;
+    background: #f5f6f7;
+    margin-bottom: 24px;
+}
+
+.vestnik-reviewers label {
+    display: inline-block;
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.vestnik-reviewers select {
+    max-width: 100%;
+    padding: 8px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+
+.vestnik-reviewers button {
+    padding: 8px 16px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+    color: #006798;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vestnik-reviewers button:hover {
+    background: #e9f2f6;
+}
+
+#confirm-tags {
+    background: #006798;
+    color: #fff;
+}
+
+#reviewer-results {
+    overflow-x: auto;
+}
+
+#reviewer-results th {
+    background: #e8ebed;
+    text-align: left;
+    color: #002d40;
+}
+
+#reviewer-results tr:hover td {
+    background: #f5f6f7;
+}
+
+.tag-item {
+    margin-bottom: 12px;
+}
+
+.tag-item label {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tag-sources {
+    margin-left: 24px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+}
