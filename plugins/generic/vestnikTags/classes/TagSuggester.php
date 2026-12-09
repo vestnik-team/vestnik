@@ -64,6 +64,12 @@ class TagSuggester implements TagSuggesterInterface
                     continue;
                 }
 
+                // Определяем аббревиатуры до приведения к нижнему регистру.
+                $isAbbreviation = preg_match(
+                    '/^\p{Lu}{2,}$/u',
+                    trim($word)
+                ) === 1;
+                
                 $stemmedWord = TagNormalizer::stemText($normalized);
 
                 foreach ($preparedFields as $field => $translations) {
@@ -76,10 +82,12 @@ class TagSuggester implements TagSuggesterInterface
                         );
 
                         // Проверяем совпадение по основам слов.
-                        $stemMatch = self::contains(
-                            $value['stemmed'],
-                            $stemmedWord
-                        );
+                        $stemMatch = !$isAbbreviation
+                            && $stemmedWord !== ''
+                            && self::contains(
+                                $value['stemmed'],
+                                $stemmedWord
+                            );
 
                         if ($exactMatch || $stemMatch) {
                             $sources[] = [
