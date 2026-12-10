@@ -24,7 +24,7 @@ services:
     restart: unless-stopped
 
   ojs:
-    image: pkpofficial/ojs:3_5_0-5
+    build: ./docker
     platform: linux/amd64
     user: "0:0"
     environment:
@@ -49,11 +49,9 @@ services:
     volumes:
       - ojs_app:/var/www/html
       - ojs_files:/var/www/files
-      - ./docker/bootstrap.php:/opt/vestnik/bootstrap.php:ro
-      - ./docker/config.inc.php.template:/opt/vestnik/config.inc.php.template:ro
-      - ./docker/entrypoint.sh:/opt/vestnik/entrypoint.sh:ro
-      - ./plugins:/opt/vestnik/plugins:ro
-    command: ["/bin/sh", "/opt/vestnik/entrypoint.sh"]
+      - ./docker:/opt/vestnik/docker:ro
+      - ./plugins:/opt/vestnik/plugins
+    command: ["/bin/sh", "/opt/vestnik/docker/entrypoint.sh"]
     depends_on:
       db:
         condition: service_healthy

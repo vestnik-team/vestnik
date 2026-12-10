@@ -1,5 +1,4 @@
 .DS_Store
 .env
 /seed/draft/
-
-/plugins/generic/vestnikTags/vendor/
+/plugins/*/*/vendor/

@@ -10,7 +10,7 @@
 
 ### Подключение к локальному стенду
 
-1. Выполните `sh start.sh` по [корневому README](../README.md) и дождитесь сообщения **«OJS готов»**. `generic/vestnikExample` уже есть в списке в [docker/entrypoint.sh](../docker/entrypoint.sh). Скрипт подключает исходники, а bootstrap регистрирует плагин при первом запуске с этой базой. [Утилита регистрации в 3.5.0-5](https://github.com/pkp/pkp-lib/blob/3_5_0-5/tools/installPluginVersion.php)
+1. Выполните `sh start.sh` по [корневому README](../README.md) и дождитесь сообщения **«OJS готов»**. `generic/vestnikExample` уже есть в списке в [docker/plugins.list](../docker/plugins.list). Скрипт подключает исходники, а bootstrap регистрирует плагин при первом запуске с этой базой. [Утилита регистрации в 3.5.0-5](https://github.com/pkp/pkp-lib/blob/3_5_0-5/tools/installPluginVersion.php)
 2. Откройте **Администрирование → Журналы на сайте**. Если список пуст, создайте тестовый журнал. Откройте его настройки под управляющим журналом.
 3. Перейдите в **Настройки → Веб-сайт → Модули → Установленные модули**. Найдите **«Вестник — тестовое уведомление»** в разделе **«Модули общего назначения»** и включите его для журнала. [Включение плагина в OJS](https://github.com/pkp/pkp-docs/blob/main/dev/plugin-guide/en/getting-started.md)
 
@@ -120,15 +120,16 @@ msgstr "Добавляет действия редактора в карточк
 
 ### Подключите каталог и зарегистрируйте плагин
 
-Добавьте `generic/editorTools` в список после `set --` в [docker/entrypoint.sh](../docker/entrypoint.sh). Для других категорий укажите путь вида `категория/каталог` относительно `plugins/`.
+Добавьте `generic/editorTools` отдельной строкой в список в [docker/plugins.list](../docker/plugins.list). Для других категорий укажите путь вида `категория/каталог` относительно `plugins/`.
 
-```sh
-set -- \
-    generic/vestnikExample \
-    generic/editorTools
+```text
+generic/vestnikExample
+generic/vestnikDeadlines
+generic/vestnikTags
+generic/editorTools
 ```
 
-Выполните `sh start.sh`, чтобы применить конфигурацию Compose. Если контейнер уже работает с `entrypoint.sh` и поменялся только список плагинов, достаточно `docker compose restart ojs`. Скрипт подключит каталог и зарегистрирует плагин, если в базе ещё нет его текущей версии. Когда сайт откроется, проверьте синтаксис.
+Выполните `sh start.sh`, чтобы применить конфигурацию Compose. Если контейнер уже работает с этой конфигурацией Compose, примените изменения через `docker compose restart ojs`. Скрипт подключит каталог и зарегистрирует плагин, если в базе ещё нет его текущей версии. Когда сайт откроется, проверьте синтаксис.
 
 ```sh
 docker compose exec -T --user www-data --workdir /var/www/html ojs \
@@ -181,7 +182,94 @@ rg -n 'Hook::(call|run)\s*\(|\{call_hook\b|@hook' classes pages api templates li
 
 В PHP используйте `APP\facades\Repo` и коллектора соответствующей сущности. Например, у задачи по расписанию нет открытого журнала в браузере, поэтому ID журнала передаётся явно через `filterByContextIds()`. В редакторском запросе берите рукопись из контекста авторизации маршрута. Имена своих маршрутов, хуков, классов и ключей перевода привязывайте к имени плагина, чтобы два расширения могли работать одновременно. [Репозитории OJS](https://github.com/pkp/pkp-docs/blob/main/dev/documentation/en/architecture-repositories.md) · [Спецификация REST API 3.5.0-5](https://github.com/pkp/ojs/blob/3_5_0-5/docs/dev/swagger-source.json)
 
-## 4. Проверьте плагин перед передачей команде
+## 4. Зависимости и миграции плагина
+
+Если плагин уже есть в [docker/plugins.list](../docker/plugins.list), все изменения делайте в каталоге самого плагина.
+
+- **Нужна PHP-библиотека.** Выполните `composer require имя/пакета:версия` в каталоге плагина и добавьте в Git `composer.json` и `composer.lock`. Перед использованием библиотеки подключите `vendor/autoload.php` через `require_once`. Стенд сам установит пакеты из lock-файла.
+- **Нужно изменить БД.** Добавьте в пространство имён плагина класс, наследующий `Illuminate\Database\Migrations\Migration`. Укажите его полное имя в поле `class` файла `migrations.json` и задайте постоянный `id`. Каждую следующую миграцию добавляйте в конец списка с новым ID. Метод `up()` должен выдерживать повторный вызов после частичного сбоя, например проверять наличие таблицы перед её созданием.
+
+Для работающего стенда выполните `docker compose restart ojs`. При старте OJS применит новые миграции в порядке списка и запишет успешные операции в `vestnik_plugin_migrations`. Результат можно посмотреть в `docker compose logs ojs`.
+
+<details>
+<summary>Пример проверки на эталоне через reset</summary>
+
+В отдельной локальной копии репозитория используйте уже подключённый демонстрационный плагин `vestnikExample`. Выполните `export COMPOSE_PROJECT_NAME=vestnik-migration-demo`, чтобы Compose создал для примера отдельные тома. Если локальный стенд уже работает, задайте в копии свободные внешние порты OJS и Mailpit в `docker-compose.yml` и обновите `OJS_BASE_URL` в её `.env`. Из корня копии создайте временные файлы:
+
+**`plugins/generic/vestnikExample/composer.json`**
+
+```json
+{"require": {"psr/log": "3.0.2"}}
+```
+
+**`plugins/generic/vestnikExample/migrations.json`**
+
+```json
+[
+  {
+    "id": "001-create-probe",
+    "class": "APP\\plugins\\generic\\vestnikExample\\CreateProbe"
+  }
+]
+```
+
+**`plugins/generic/vestnikExample/CreateProbe.php`**
+
+```php
+<?php
+
+namespace APP\plugins\generic\vestnikExample;
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class CreateProbe extends Migration
+{
+    public function up(): void
+    {
+        if (!Schema::hasTable('vestnik_migration_probe')) {
+            Schema::create('vestnik_migration_probe', function (Blueprint $table) {
+                $table->increments('id');
+            });
+        }
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('vestnik_migration_probe');
+    }
+}
+```
+
+Создайте lock-файл, оставив установку зависимостей автоматическому запуску:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -e COMPOSER_HOME=/tmp/composer \
+  --mount "type=bind,source=$PWD/plugins/generic/vestnikExample,target=/app" \
+  composer:2 update --no-install --no-interaction
+bash scripts/reset.sh
+```
+
+После восстановления эталона проверьте версию пакета и появление таблицы:
+
+```sh
+docker compose exec -T --user www-data ojs php -r '
+    require "plugins/generic/vestnikExample/vendor/autoload.php";
+    echo Composer\InstalledVersions::getPrettyVersion("psr/log"), PHP_EOL;
+'
+docker compose exec -T db sh -ec '
+    export MYSQL_PWD="$MARIADB_PASSWORD"
+    mariadb --user="$MARIADB_USER" --database="$MARIADB_DATABASE" \
+        --execute="SHOW CREATE TABLE vestnik_migration_probe; SELECT * FROM vestnik_plugin_migrations;"
+'
+```
+
+Ожидаются версия `3.0.2`, таблица `vestnik_migration_probe` и одна запись для `generic/vestnikExample` с ID `001-create-probe`. Выполните `docker compose restart ojs` и повторите проверку. Затем удалите созданные файлы `composer.json`, `composer.lock`, `migrations.json`, `CreateProbe.php` и каталог `vendor/` из тестового плагина. Выполните `bash scripts/reset.sh` ещё раз. В эталоне из этого примера тестовой таблицы и записи миграции больше не будет.
+
+</details>
+
+## 5. Проверьте плагин перед передачей команде
 
 1. Запустите `php -l` для каждого PHP-файла. Проверьте имя каталога, пространство имён и `version.xml`.
 2. Включите плагин в одном журнале. Пройдите основной сценарий с ожидаемой ролью и проверьте отказ пользователю без доступа. Если есть второй журнал, проверьте работу при отключённом плагине там.
