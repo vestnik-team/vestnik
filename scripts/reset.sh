@@ -52,7 +52,7 @@ if ! restore_snapshot "$seed_dir" || ! sh start.sh; then
     rollback
 fi
 if [[ "$seed_dir" == seed ]] && ! docker compose exec -T --user www-data ojs \
-    php /opt/vestnik/docker/enable-seed-plugins.php; then
+    php /opt/vestnik/docker/configure-seed-plugins.php; then
     rollback
 fi
 trap - INT TERM

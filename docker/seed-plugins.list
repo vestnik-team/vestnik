@@ -1,2 +1,4 @@
 # Enabled in vestnik-it after restoring the reference seed.
+generic/vestnikDeadlines
+generic/vestnikTags
 generic/vestnikConverter
