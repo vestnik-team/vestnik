@@ -1,0 +1,6 @@
+[
+    {
+        "id": "001-create-article-tags",
+        "class": "APP\\plugins\\generic\\vestnikTags\\VestnikTagsSchemaMigration"
+    }
+]
