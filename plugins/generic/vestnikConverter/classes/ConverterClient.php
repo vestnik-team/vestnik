@@ -8,6 +8,7 @@ class ConverterClient
 {
     public const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
     public const MAX_RESULT_BYTES = 150 * 1024 * 1024;
+    private const MAX_LOG_BYTES = 2 * 1024 * 1024;
 
     private string $baseUrl;
 
@@ -30,6 +31,12 @@ class ConverterClient
         return $this->request('/jobs/' . rawurlencode($id));
     }
 
+    public function log(string $id): ?string
+    {
+        [$status, $body] = $this->request('/jobs/' . rawurlencode($id) . '/log', json: false);
+        return $status === 200 && $body !== '' ? $body : null;
+    }
+
     public function download(string $id, string $path): ?int
     {
         $file = fopen($path, 'wb');
@@ -44,12 +51,12 @@ class ConverterClient
         }
     }
 
-    private function request(string $path, ?array $form = null, $file = null): array
+    private function request(string $path, ?array $form = null, $file = null, bool $json = true): array
     {
         $curl = curl_init($this->baseUrl . $path);
         $body = '';
         $received = 0;
-        $limit = $file ? self::MAX_RESULT_BYTES : 64 * 1024;
+        $limit = $file ? self::MAX_RESULT_BYTES : ($json ? 64 * 1024 : self::MAX_LOG_BYTES);
         $tooLarge = false;
         curl_setopt_array($curl, [
             CURLOPT_CONNECTTIMEOUT => 3,
@@ -77,7 +84,7 @@ class ConverterClient
             if ($tooLarge) {
                 throw new RuntimeException('Converter response exceeds the download limit');
             }
-            return [$ok ? (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE) : null, json_decode($body, true)];
+            return [$ok ? (int) curl_getinfo($curl, CURLINFO_RESPONSE_CODE) : null, $json ? json_decode($body, true) : $body];
         } finally {
             curl_close($curl);
         }

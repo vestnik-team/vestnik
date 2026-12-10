@@ -105,3 +105,6 @@ msgstr "Started by"
 
 msgid "plugins.generic.vestnikConverter.createdAt"
 msgstr "Started"
+
+msgid "plugins.generic.vestnikConverter.downloadLog"
+msgstr "Download log"
