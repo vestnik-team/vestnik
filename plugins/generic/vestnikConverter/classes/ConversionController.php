@@ -4,6 +4,9 @@ namespace APP\plugins\generic\vestnikConverter\classes;
 
 use APP\core\Application;
 use APP\facades\Repo;
+use APP\publication\Publication;
+use APP\submission\Submission;
+use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +31,7 @@ class ConversionController extends PKPBaseController
     public function getGroupRoutes(): void
     {
         Route::get('{submissionId}', $this->status(...))->whereNumber('submissionId');
+        Route::get('{submissionId}/issueLayout', $this->issueLayout(...))->whereNumber('submissionId');
         Route::get('{submissionId}/history', $this->history(...))->whereNumber('submissionId');
         Route::post('{submissionId}', $this->start(...))->whereNumber('submissionId');
         Route::get('{submissionId}/results/{jobId}/{name}', $this->download(...))
@@ -67,6 +71,28 @@ class ConversionController extends PKPBaseController
         ])->header('Cache-Control', 'no-store');
     }
 
+    public function issueLayout(Request $request)
+    {
+        $submission = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_SUBMISSION);
+        try {
+            return response()->json(IssueLayout::details($submission, $this->publication($request, $submission)))
+                ->header('Cache-Control', 'no-store');
+        } catch (DomainException $error) {
+            return $this->error($error->getMessage(), 422);
+        }
+    }
+
+    private function publication(Request $request, Submission $submission): Publication
+    {
+        if ($request->has('publicationId')) {
+            $id = filter_var($request->input('publicationId'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $publication = $id ? Repo::publication()->get($id, $submission->getId()) : null;
+        } else {
+            $publication = $submission->getLatestPublication();
+        }
+        return $publication ?? throw new DomainException('invalidPublication');
+    }
+
     public function start(Request $request)
     {
         $submission = $this->getAuthorizedContextObject(Application::ASSOC_TYPE_SUBMISSION);
@@ -90,17 +116,21 @@ class ConversionController extends PKPBaseController
             return $this->error('largeSource', 413);
         }
 
-        $publication = $submission->getLatestPublication();
-        if ($request->has('publicationId')) {
-            $publicationId = filter_var($request->input('publicationId'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-            $publication = $publicationId ? Repo::publication()->get($publicationId, $submission->getId()) : null;
-            if (!$publication) {
-                return $this->error('invalidPublication', 422);
-            }
+        $mode = $request->input('mode', 'draft');
+        if (!in_array($mode, ['draft', 'issue'], true)) {
+            return $this->error('invalidMode', 422);
         }
-        $metadata = $publication ? ArticleMetadata::fromPublication($publication, $submission->getData('locale') ?: '') : [];
+        try {
+            $publication = $this->publication($request, $submission);
+            $details = $mode === 'issue' ? IssueLayout::details($submission, $publication) : [];
+        } catch (DomainException $error) {
+            return $this->error($error->getMessage(), 422);
+        }
+
+        $metadata = ArticleMetadata::fromPublication($publication, $submission->getData('locale') ?: '');
         $job = (new ConversionJobs())->start(
-            $submission, $this->getRequest()->getUser()->getId(), $source, $stored, $extension, $metadata, $publication?->getId()
+            $submission, $this->getRequest()->getUser()->getId(), $source, $stored, $extension,
+            $metadata, $publication->getId(), $details
         );
         return response()->json($this->serialize($job), $job->active ? 202 : 200);
     }

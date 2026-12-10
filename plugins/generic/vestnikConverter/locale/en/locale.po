@@ -108,3 +108,36 @@ msgstr "Started"
 
 msgid "plugins.generic.vestnikConverter.downloadLog"
 msgstr "Download log"
+
+msgid "plugins.generic.vestnikConverter.mode"
+msgstr "Conversion mode"
+
+msgid "plugins.generic.vestnikConverter.draftMode"
+msgstr "Draft"
+
+msgid "plugins.generic.vestnikConverter.issueMode"
+msgstr "Prepare issue layout"
+
+msgid "plugins.generic.vestnikConverter.issueHelp"
+msgstr "Select an issue and enter the pages under Publication → Issue. Set the year, volume, and number in the issue settings."
+
+msgid "plugins.generic.vestnikConverter.issueSummary"
+msgstr "%year%, volume %volume%, no. %issue%, pp. %pages%"
+
+msgid "plugins.generic.vestnikConverter.issueDoiLabel"
+msgstr "DOI"
+
+msgid "plugins.generic.vestnikConverter.error.issueRequired"
+msgstr "Select and save an issue under Publication → Issue."
+
+msgid "plugins.generic.vestnikConverter.error.issueNumbers"
+msgstr "Set the year (1900–9999), volume, and number in the issue settings. Volume and number must be positive integers."
+
+msgid "plugins.generic.vestnikConverter.error.issuePages"
+msgstr "Enter the first page or a range under Publication → Issue, for example 15 or 15–24."
+
+msgid "plugins.generic.vestnikConverter.error.issueDoi"
+msgstr "Check the DOI of the selected publication version. Use the format 10.xxxx/identifier."
+
+msgid "plugins.generic.vestnikConverter.error.invalidMode"
+msgstr "The selected conversion mode is unknown."

@@ -108,3 +108,36 @@ msgstr "Запущено"
 
 msgid "plugins.generic.vestnikConverter.downloadLog"
 msgstr "Скачать лог"
+
+msgid "plugins.generic.vestnikConverter.mode"
+msgstr "Режим конвертации"
+
+msgid "plugins.generic.vestnikConverter.draftMode"
+msgstr "Черновик"
+
+msgid "plugins.generic.vestnikConverter.issueMode"
+msgstr "Подготовить макет выпуска"
+
+msgid "plugins.generic.vestnikConverter.issueHelp"
+msgstr "Выберите выпуск и укажите страницы в карточке статьи в разделе «Публикация → Выпуск». Год, том и номер задаются в настройках самого выпуска."
+
+msgid "plugins.generic.vestnikConverter.issueSummary"
+msgstr "%year%, том %volume%, № %issue%, стр. %pages%"
+
+msgid "plugins.generic.vestnikConverter.issueDoiLabel"
+msgstr "DOI"
+
+msgid "plugins.generic.vestnikConverter.error.issueRequired"
+msgstr "Выберите и сохраните выпуск в карточке статьи в разделе «Публикация → Выпуск»."
+
+msgid "plugins.generic.vestnikConverter.error.issueNumbers"
+msgstr "Укажите год (1900–9999), том и номер в настройках выбранного выпуска. Том и номер должны быть положительными целыми числами."
+
+msgid "plugins.generic.vestnikConverter.error.issuePages"
+msgstr "В разделе «Публикация → Выпуск» укажите первую страницу или диапазон, например 15 или 15–24."
+
+msgid "plugins.generic.vestnikConverter.error.issueDoi"
+msgstr "Проверьте DOI выбранной версии публикации. Он должен быть в формате 10.xxxx/идентификатор."
+
+msgid "plugins.generic.vestnikConverter.error.invalidMode"
+msgstr "Выбран неизвестный режим конвертации."

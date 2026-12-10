@@ -88,7 +88,7 @@ class ConversionJobs
         return !$job->active && app()->get('file')->fs->fileExists(self::logPath($job));
     }
 
-    public function start(Submission $submission, int $userId, SubmissionFile $source, object $stored, string $extension, array $metadata, ?int $publicationId = null): object
+    public function start(Submission $submission, int $userId, SubmissionFile $source, object $stored, string $extension, array $metadata, ?int $publicationId = null, array $publication = []): object
     {
         $now = time();
         try {
@@ -113,7 +113,7 @@ class ConversionJobs
 
         try {
             $path = rtrim(Config::getVar('files', 'files_dir'), '/') . '/' . $stored->path;
-            [$status, $body] = (new ConverterClient())->submit($path, $extension, $metadata);
+            [$status, $body] = (new ConverterClient())->submit($path, $extension, $metadata, $publication);
             $remoteId = $body['jobId'] ?? null;
             if ($status === 202 && is_string($remoteId) && preg_match('/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/D', $remoteId)) {
                 DB::table(self::TABLE)->where('id', $id)->where('active', 1)->update([

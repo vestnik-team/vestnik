@@ -17,11 +17,14 @@ class ConverterClient
         $this->baseUrl = rtrim(getenv('VESTNIK_CONVERTER_URL') ?: 'http://converter-api:8000', '/');
     }
 
-    public function submit(string $path, string $extension, array $metadata): array
+    public function submit(string $path, string $extension, array $metadata, array $publication = []): array
     {
         $form = ['file' => new \CURLFile($path, '', "article.{$extension}")];
         if ($metadata) {
             $form['metadata'] = json_encode($metadata, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        }
+        if ($publication) {
+            $form['publication'] = json_encode($publication, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         }
         return $this->request('/jobs', $form);
     }
