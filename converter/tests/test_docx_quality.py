@@ -18,6 +18,49 @@ from app.services.tables import has_full_grid
 
 
 class DocxQualityTest(unittest.TestCase):
+    def test_preserves_logic_symbols_and_word_accents(self):
+        prose = "Множества и логика: ∈ ∉ ⊂ ⊆ ∅ ∀ ∃ ¬ ∧ ∨ ⇔ ↦ ∭. Акценты: x̄, A⃗, ȳ. Дроби: ⅓."
+        markdown = f"# Проверка символов ∀\n\n{prose}\n\n$x$\n\n$y$\n\n"
+        markdown += r"$\forall x\exists y\neg P\land Q\lor R$" + "\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.docx"
+            subprocess.run(["pandoc", "-o", str(source)], input=markdown.encode(), check=True)
+            revised = root / "word-accents.docx"
+            with ZipFile(source) as original, ZipFile(revised, "w") as fixture:
+                for name in original.namelist():
+                    contents = original.read(name)
+                    if name == "word/document.xml":
+                        for base, word_text in (("x", "x̄,ȳ"), ("y", "ŷ,ŷ")):
+                            token = f"<m:t>{base}</m:t>".encode()
+                            self.assertIn(token, contents)
+                            contents = contents.replace(token, f"<m:t>{word_text}</m:t>".encode())
+                    fixture.writestr(name, contents)
+            with patch.object(conversion, "RESULTS_DIR", root / "results"):
+                result = conversion.convert_document("symbols", str(revised))
+
+            tex = Path(result["tex_path"]).read_text(encoding="utf-8").split(r"\begin{document}", 1)[1]
+            for value in (r"\vestnikTextGlyph{∀}", r"\vestnikTextGlyph{⇔}", r"\vestnikTextAccent{A⃗}",
+                          r"\bar{x}", r"\bar{y}", r"\hat{y}"):
+                self.assertIn(value, tex)
+            self.assertNotIn(r"\bar{}", tex)
+            self.assertNotIn(r"\hat{}", tex)
+            self.assertTrue(Path(result["pdf_path"]).read_bytes().startswith(b"%PDF-"))
+            log = Path(result["log_path"]).read_text(encoding="utf-8")
+            self.assertNotIn("Missing character:", log)
+            self.assertNotIn("Could not convert TeX math", log)
+            xml = ElementTree.parse(result["xml_path"])
+            self.assertIn(prose, "".join(xml.find("body").itertext()))
+            ns = {"math": "http://www.w3.org/1998/Math/MathML"}
+            body = xml.find("body")
+            movers = body.findall(".//math:mover", ns)
+            accented_bases = ["".join(node[0].itertext()) for node in movers]
+            self.assertIn("x", accented_bases)
+            self.assertGreaterEqual(accented_bases.count("y"), 3, accented_bases)
+            self.assertNotIn("", accented_bases)
+            operators = {node.text for node in body.findall(".//math:mo", ns)}
+            self.assertTrue({"∀", "∃", "¬", "∧", "∨"} <= operators, operators)
+
     def test_manual_equation_numbers_move_to_display_tags(self):
         markdown = r"""
 Обычная ссылка на формулу (1).
