@@ -95,6 +95,8 @@ git switch feature/converter
 
 Когда в `seed/` есть `db.sql.gz`, `files.tar.gz` и `SHA256SUMS`, выполните `bash scripts/reset.sh`. Команда заменит локальную базу OJS и загруженные файлы эталоном. Состав эталона, правила его обновления и проверка ролей описаны в [настройках тестового журнала](docs/settings.md).
 
+После восстановления эталона `reset.sh` включает для `vestnik-it` плагины из [docker/seed-plugins.list](docker/seed-plugins.list). Каждый из них должен быть объявлен в [docker/plugins.list](docker/plugins.list). При обычном запуске и восстановлении чернового снимка используются сохранённые настройки плагинов.
+
 Для промежуточного снимка настроенного журнала выполните `bash scripts/capture-seed.sh --draft`. Снимок сохраняется локально в `seed/draft/`. Чтобы восстановить его, используйте `bash scripts/reset.sh --draft`.
 
 ## Как подключить свой плагин

@@ -6,6 +6,10 @@ cd -- "$(dirname -- "$0")/.."
 source scripts/seed-common.sh
 
 seed_dir=$(seed_directory "$@")
+if [[ "$seed_dir" == seed && ! -r docker/seed-plugins.list ]]; then
+    printf 'Missing docker/seed-plugins.list. OJS was not reset.\n' >&2
+    exit 1
+fi
 for file in db.sql.gz files.tar.gz SHA256SUMS; do
     if [[ ! -s "$seed_dir/$file" ]]; then
         printf 'Missing %s/%s. Obtain a complete snapshot before resetting OJS.\n' "$seed_dir" "$file" >&2
@@ -22,9 +26,9 @@ fi
 # Prepare the local config and volumes if this is the first run.
 sh start.sh
 backup=$(mktemp -d "${TMPDIR:-/tmp}/vestnik-reset.XXXXXXXX")
-docker compose stop ojs
+docker compose stop conversion-poller ojs
 if ! dump_database "$backup" full || ! dump_files "$backup" || ! check_archives "$backup"; then
-    docker compose start ojs
+    docker compose start ojs conversion-poller
     rm -rf -- "$backup"
     printf '%s\n' 'Could not back up local data. OJS was not reset.' >&2
     exit 1
@@ -33,7 +37,7 @@ fi
 rollback() {
     trap '' INT TERM
     printf 'Reset failed. Restoring the previous state from %s.\n' "$backup" >&2
-    if docker compose stop ojs && restore_snapshot "$backup" && sh start.sh; then
+    if docker compose stop conversion-poller ojs && restore_snapshot "$backup" && sh start.sh; then
         rm -rf -- "$backup"
         printf '%s\n' 'Previous state restored.' >&2
     else
@@ -45,6 +49,10 @@ rollback() {
 printf 'Local backup created in %s.\n' "$backup"
 trap rollback INT TERM
 if ! restore_snapshot "$seed_dir" || ! sh start.sh; then
+    rollback
+fi
+if [[ "$seed_dir" == seed ]] && ! docker compose exec -T --user www-data ojs \
+    php /opt/vestnik/docker/enable-seed-plugins.php; then
     rollback
 fi
 trap - INT TERM

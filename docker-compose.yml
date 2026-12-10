@@ -57,6 +57,13 @@ services:
       - ./docker:/opt/vestnik/docker:ro
       - ./plugins:/opt/vestnik/plugins
     command: ["/bin/sh", "/opt/vestnik/docker/entrypoint.sh"]
+    # Apache only starts after bootstrap has registered plugins and applied migrations.
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 6m
     depends_on:
       db:
         condition: service_healthy
@@ -77,7 +84,7 @@ services:
       - ojs
     depends_on:
       ojs:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

@@ -61,7 +61,12 @@ services:
       CONVERTER_TEX_TIMEOUT_SECONDS: ${CONVERTER_TEX_TIMEOUT_SECONDS:-60}
       CONVERTER_TEX_MEMORY_MB: ${CONVERTER_TEX_MEMORY_MB:-512}
     volumes:
-      - converter_storage:/app/storage
+      # The API initializes an empty volume with the image's writable directories.
+      - type: volume
+        source: converter_storage
+        target: /app/storage
+        volume:
+          nocopy: true
     depends_on:
       redis:
         condition: service_healthy
