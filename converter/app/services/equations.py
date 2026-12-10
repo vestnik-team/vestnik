@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from app.services.journal import normalized, raw, text_of
 
@@ -7,6 +8,76 @@ NUMBER = re.compile(r"\(\s*(?P<number>(?:[A-ZА-Я]\.)?\d{1,4}(?:\.\d{1,4}){0,2}
 RELATION = re.compile(r"[=≈≠≤≥]")
 LEFT_SIDE = re.compile(r"[\wα-ωΑ-Ω.,+\-−*×/()[\]{}]+")
 WHITESPACE = {"Space", "SoftBreak", "LineBreak"}
+ACCENT_COMMANDS = {
+    "\u0302": "hat", "\u0303": "tilde", "\u0304": "bar",
+    "\u0307": "dot", "\u0308": "ddot", "\u20d7": "vec",
+}
+DETACHED_ACCENTS = "hat|widehat|bar|overline|vec|tilde|widetilde|dot|ddot"
+STYLED_ACCENT = re.compile(r"\\mathit\{([A-Za-z])\\(" + DETACHED_ACCENTS + r")\{\}\}")
+MATH_ACCENT = re.compile(
+    r"\\(?:text|textnormal|textrm)\{[^{}]*\}|\\[A-Za-z]+|\\[^A-Za-z]|"
+    r"(?P<base>[A-Za-z])\\(?P<accent>" + DETACHED_ACCENTS + r")\{\}|"
+    r"[A-Za-z][" + "".join(ACCENT_COMMANDS) + r"]+|[^\x00-\x7f]"
+)
+TEXT_SYMBOL = re.compile(
+    r"(?P<cluster>[A-Za-z][" + "".join(ACCENT_COMMANDS) + r"]+)|"
+    r"[\u00b2\u00b3\u00b9\u00bc-\u00be\u2032-\u2037\u2070-\u22ff"
+    r"\u27c0-\u27ff\u2900-\u2aff\U0001d400-\U0001d7ff]|"
+    r"(?P<latin>[\u00c0-\u024f\u1e00-\u1eff])"
+)
+
+
+def latin_accent(value: str) -> tuple[str, str] | None:
+    base, *marks = unicodedata.normalize("NFD", value)
+    if base.isascii() and base.isalpha() and marks and all(mark in ACCENT_COMMANDS for mark in marks):
+        return base, "".join(marks)
+    return None
+
+
+def repair_word_math(value: str) -> str:
+    """Reattach accents that Pandoc emitted as empty commands or Unicode letters."""
+    value = STYLED_ACCENT.sub(r"\\\2{\\mathit{\1}}", value)
+
+    def replace(match: re.Match) -> str:
+        if match["accent"]:
+            return rf"\{match['accent']}{{{match['base']}}}"
+        accented = latin_accent(match[0])
+        if accented is None:
+            return match[0]
+        base, marks = accented
+        for mark in marks:
+            base = rf"\{ACCENT_COMMANDS[mark]}{{{base}}}"
+        return base
+
+    return MATH_ACCENT.sub(replace, value)
+
+
+def use_pdf_symbol_fonts(value) -> None:
+    """Add font fallbacks to prose in the LaTeX copy of the Pandoc AST."""
+    if isinstance(value, dict):
+        for child in value.values():
+            use_pdf_symbol_fonts(child)
+    elif isinstance(value, list):
+        updated = []
+        for child in value:
+            if isinstance(child, dict) and child.get("t") == "Str":
+                text = child["c"]
+                start = 0
+                for match in TEXT_SYMBOL.finditer(text):
+                    symbol = match[0]
+                    if match["latin"] and latin_accent(symbol) is None:
+                        continue
+                    if match.start() > start:
+                        updated.append({"t": "Str", "c": text[start:match.start()]})
+                    command = "vestnikTextAccent" if match["cluster"] else "vestnikTextGlyph"
+                    updated.append(raw(rf"\{command}{{{symbol}}}", inline=True))
+                    start = match.end()
+                if start < len(text) or not text:
+                    updated.append({"t": "Str", "c": text[start:]})
+            else:
+                use_pdf_symbol_fonts(child)
+                updated.append(child)
+        value[:] = updated
 
 
 def split_number(inlines: list[dict]) -> tuple[list[dict], re.Match | None]:

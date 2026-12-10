@@ -1,5 +1,21 @@
 % Настройки черновика DOCX, который собирается через XeLaTeX.
 \IfFontExistsTF{Times New Roman}{\babelfont{rm}{Times New Roman}}{}
+% Символы Word, набранные обычным текстом, могут отсутствовать в основном шрифте.
+\newfontface\vestnikSymbolFont{DejaVu Sans}
+\newfontface\vestnikMathSymbolFont{Latin Modern Math}
+\DeclareRobustCommand{\vestnikTextGlyph}[1]{%
+  \iffontchar\font`#1 #1\else
+    {\vestnikSymbolFont\iffontchar\font`#1 #1\else\vestnikMathSymbolFont#1\fi}%
+  \fi
+}
+% Основание и комбинируемые акценты должны отрисоваться одним шрифтом.
+\DeclareRobustCommand{\vestnikTextAccent}[1]{{\vestnikSymbolFont#1}}
+\AtBeginDocument{%
+  \pdfstringdefDisableCommands{%
+    \def\vestnikTextGlyph#1{#1}%
+    \def\vestnikTextAccent#1{#1}%
+  }%
+}
 \usepackage{indentfirst}
 \usepackage{xcolor}
 \usepackage[export]{adjustbox}

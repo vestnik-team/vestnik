@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 from zipfile import ZipFile
 
 from app.models import PublicationDetails
-from app.services.equations import format_numbered_equations
+from app.services.equations import format_numbered_equations, repair_word_math, use_pdf_symbol_fonts
 from app.services.journal import apply_journal_layout
 from app.services.tables import format_tables, mark_word_grids
 
@@ -33,9 +33,6 @@ MATH_MARKERS = {
     "sSub": ("нижние индексы", re.compile(r"(?<!\\)_")),
     "sSup": ("верхние индексы", re.compile(r"(?<!\\)\^")),
 }
-DETACHED_MATH_ACCENT = re.compile(
-    r"\\mathit\{([A-Za-z])\\(hat|widehat|bar|overline|vec|tilde|dot|ddot)\{\}\}"
-)
 
 
 class DocxContentError(ValueError):
@@ -68,7 +65,7 @@ def prepare_docx_ast(
     for node in pandoc_nodes(ast):
         if node.get("t") == "Math":
             # Word может вернуть диакритику и основание в одном текстовом фрагменте.
-            node["c"][1] = DETACHED_MATH_ACCENT.sub(r"\\\2{\\mathit{\1}}", node["c"][1])
+            node["c"][1] = repair_word_math(node["c"][1])
             math.append(node["c"][1])
         elif node.get("t") == "Image":
             image_count += 1
@@ -141,6 +138,7 @@ def prepare_docx_ast(
     journal_layout = apply_journal_layout(ast, main, publication, messages)
     blocks, numbered_equations = format_numbered_equations(ast["blocks"])
     ast["blocks"] = format_tables(blocks, pandoc_nodes)
+    use_pdf_symbol_fonts(ast["blocks"])
     if numbered_equations:
         messages.append(f"Отдельные формулы с номерами из DOCX: {numbered_equations}.")
     if publication is not None and not journal_layout:
