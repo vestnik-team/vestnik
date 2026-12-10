@@ -98,3 +98,34 @@
     font-size: 13px;
     font-weight: 600;
 }
+
+.tag-score-description {
+    font-size: 13px;
+    color: #666;
+    margin: 8px 0 16px;
+    line-height: 1.5;
+}
+
+.tag-relevance {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.relevance-high {
+    background: #e6f4ea;
+    color: #237a39;
+}
+
+.relevance-medium {
+    background: #fff3dc;
+    color: #946200;
+}
+
+.relevance-low {
+    background: #eeeeee;
+    color: #666;
+}

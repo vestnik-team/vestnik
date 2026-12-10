@@ -8,7 +8,7 @@ const tagNames = Object.fromEntries(
             element.value,
             (element.tagName === 'OPTION'
                 ? element.textContent
-                : element.closest('label').textContent).trim()
+                : element.closest('label').querySelector('.tag-name').textContent).trim()
         ])
 );
 

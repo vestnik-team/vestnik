@@ -12,7 +12,7 @@
     .vestnik-reviewers h1 {
         font-size: 24px;
         margin: 16px 0;
-    }
+    } 
 
     .vestnik-reviewers h2 {
         margin: 20px 0;
@@ -71,6 +71,13 @@
     <h2>{$articleTitle|escape}</h2>
 
     <h3>Теги статьи</h3>
+    
+    <p class="tag-score-description">
+        Баллы отражают значимость тега в статье:
+        название — 5, ключевые слова — 4, аннотация — 3,
+        полный текст — до 3 баллов в зависимости от частоты упоминаний.
+        Максимум — 15 баллов.
+    </p>
 
     <form method="post" id="tag-form">
 
@@ -95,12 +102,26 @@
                                 value="{$tag.id|escape}"
                                 {if in_array($tag.id, $effectiveTags)}checked{/if}>
 
-                            {$tag.name.ru|escape}
+                            <span class="tag-name">{$tag.name.ru|escape}</span>
 
                             {if isset($tagScores[$tag.id])}
                                 <span class="tag-score">
                                     {$tagScores[$tag.id]}/15
                                 </span>
+
+                                {if $tagScores[$tag.id] >= 8}
+                                    <span class="tag-relevance relevance-high">
+                                        Высокая релевантность
+                                    </span>
+                                {elseif $tagScores[$tag.id] >= 4}
+                                    <span class="tag-relevance relevance-medium">
+                                        Средняя релевантность
+                                    </span>
+                                {else}
+                                    <span class="tag-relevance relevance-low">
+                                        Низкая релевантность
+                                    </span>
+                                {/if}
                             {/if}
 
                         </label>
