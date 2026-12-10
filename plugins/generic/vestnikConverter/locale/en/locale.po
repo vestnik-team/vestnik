@@ -9,3 +9,99 @@ msgstr "Vestnik — Article Conversion"
 
 msgid "plugins.generic.vestnikConverter.description"
 msgstr "Connects OJS to the manuscript conversion service."
+
+msgid "plugins.generic.vestnikConverter.tabLabel"
+msgstr "Conversion"
+
+msgid "plugins.generic.vestnikConverter.sourceLabel"
+msgstr "Source file"
+
+msgid "plugins.generic.vestnikConverter.sourcePlaceholder"
+msgstr "Select a file"
+
+msgid "plugins.generic.vestnikConverter.noSources"
+msgstr "This submission has no DOCX, TEX, or ZIP source files."
+
+msgid "plugins.generic.vestnikConverter.convert"
+msgstr "Convert"
+
+msgid "plugins.generic.vestnikConverter.running"
+msgstr "In progress"
+
+msgid "plugins.generic.vestnikConverter.done"
+msgstr "Done"
+
+msgid "plugins.generic.vestnikConverter.failed"
+msgstr "Error"
+
+msgid "plugins.generic.vestnikConverter.requestError"
+msgstr "Could not load conversion data. Refresh the submission."
+
+msgid "plugins.generic.vestnikConverter.error.productionOnly"
+msgstr "Conversion can be started at the production stage of the workflow."
+
+msgid "plugins.generic.vestnikConverter.error.invalidSource"
+msgstr "Select an available DOCX, TEX, or ZIP source from this submission."
+
+msgid "plugins.generic.vestnikConverter.error.largeSource"
+msgstr "The source file exceeds 20 MiB."
+
+msgid "plugins.generic.vestnikConverter.error.rejected"
+msgstr "The converter rejected the source file."
+
+msgid "plugins.generic.vestnikConverter.error.unconfirmed"
+msgstr "The converter did not confirm the job. Starting again may create a duplicate job."
+
+msgid "plugins.generic.vestnikConverter.error.deadline"
+msgstr "The converter did not report completion within 30 minutes."
+
+msgid "plugins.generic.vestnikConverter.error.unavailable"
+msgstr "The submission or plugin is no longer available for background processing."
+
+msgid "plugins.generic.vestnikConverter.error.missing"
+msgstr "The job or its results are no longer available from the converter."
+
+msgid "plugins.generic.vestnikConverter.error.conversion"
+msgstr "The service could not convert the source file."
+
+msgid "plugins.generic.vestnikConverter.error.import"
+msgstr "Could not save the conversion results to the submission."
+
+msgid "plugins.generic.vestnikConverter.error.invalidPublication"
+msgstr "The selected publication version is unavailable for this submission."
+
+msgid "plugins.generic.vestnikConverter.history"
+msgstr "Conversion history"
+
+msgid "plugins.generic.vestnikConverter.emptyHistory"
+msgstr "No conversions found."
+
+msgid "plugins.generic.vestnikConverter.previous"
+msgstr "Previous"
+
+msgid "plugins.generic.vestnikConverter.next"
+msgstr "Next"
+
+msgid "plugins.generic.vestnikConverter.journal"
+msgstr "Conversion journal"
+
+msgid "plugins.generic.vestnikConverter.publicationVersion"
+msgstr "Publication version ID"
+
+msgid "plugins.generic.vestnikConverter.finishedAt"
+msgstr "Finished"
+
+msgid "plugins.generic.vestnikConverter.articleId"
+msgstr "Submission ID"
+
+msgid "plugins.generic.vestnikConverter.allStatuses"
+msgstr "All statuses"
+
+msgid "plugins.generic.vestnikConverter.filter"
+msgstr "Apply"
+
+msgid "plugins.generic.vestnikConverter.initiator"
+msgstr "Started by"
+
+msgid "plugins.generic.vestnikConverter.createdAt"
+msgstr "Started"

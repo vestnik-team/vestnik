@@ -22,8 +22,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 # Установка Pandoc 3.14
-RUN curl -fL \
-    https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-1-amd64.deb \
+RUN architecture="$(dpkg --print-architecture)" \
+    && curl -fL \
+    "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-1-${architecture}.deb" \
     -o /tmp/pandoc.deb \
     && apt-get update \
     && apt-get install -y --no-install-recommends /tmp/pandoc.deb \

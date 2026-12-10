@@ -27,6 +27,7 @@ services:
     restart: unless-stopped
 
   ojs:
+    image: ${COMPOSE_PROJECT_NAME:-vestnik-team-ojs}-ojs
     build: ./docker
     platform: linux/amd64
     user: "0:0"
@@ -44,6 +45,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-1025}
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      VESTNIK_CONVERTER_URL: ${VESTNIK_CONVERTER_URL:-http://converter-api:8000}
       SERVERNAME: localhost
       PKP_CONF: /var/www/html/config.inc.php
       PKP_CLI_INSTALL: "0"
@@ -59,6 +61,22 @@ services:
       db:
         condition: service_healthy
       mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  conversion-poller:
+    image: ${COMPOSE_PROJECT_NAME:-vestnik-team-ojs}-ojs
+    platform: linux/amd64
+    init: true
+    user: "33:33"
+    working_dir: /var/www/html
+    entrypoint: ["php", "/opt/vestnik/plugins/generic/vestnikConverter/worker.php"]
+    environment:
+      VESTNIK_CONVERTER_URL: ${VESTNIK_CONVERTER_URL:-http://converter-api:8000}
+    volumes_from:
+      - ojs
+    depends_on:
+      ojs:
         condition: service_started
     restart: unless-stopped
 
