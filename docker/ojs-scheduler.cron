@@ -1,0 +1,1 @@
+* * * * * www-data cd /var/www/html && /usr/local/bin/php lib/pkp/tools/scheduler.php run >> /var/log/vestnik-scheduler.log 2>&1

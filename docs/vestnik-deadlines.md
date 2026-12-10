@@ -83,7 +83,6 @@
 
 | № | Что | Почему важно | Предложение |
 |---|---|---|---|
-| 1 | **Нет запуска по расписанию.** В образе установлен `cron`, но он не запускается (в `pkp-start` закомментирован, `docker/entrypoint.sh` его не стартует). Запись образа `pkp-run-scheduled` вызывает `tools/runScheduledTasks.php`, которого в OJS 3.5 нет | Без запуска задача сама не сработает ни разу | Запускать `php lib/pkp/tools/scheduler.php run` раз в минуту (cron в контейнере, cron хоста или отдельный сервис Compose). Набросок записи для `docker/entrypoint.sh`: `* * * * * www-data cd /var/www/html && /usr/local/bin/php lib/pkp/tools/scheduler.php run >> /tmp/scheduler.log 2>&1`. Не проверено, нужен полный путь к `php`, у cron урезанный `PATH` |
 | 2 | **Сбой почты не останавливает цепочку.** `Mailer::sendSymfonyMessage` ловит `TransportException`, пишет `error_log` и возвращает `null`, плагин об ошибке не узнаёт | При недоступной почте рецензента снимут без письма и без повторной попытки | Проверять результат отправки и не двигать этап при неудаче. Требует правки `ReviewerChainService` |
 | 3 | **Запоздавшие назначения получают письма пачкой.** Если на первом запуске с даты отсчёта прошло 14 дней или больше, уходят оба напоминания подряд, при 21 дне и больше напоминания и снятие подряд | Включение плагина на живом журнале затронет все старые назначения | Решение команды: отправлять только актуальный этап или оставить как есть. Вариант правки подготовлен, в основную ветку не вошёл |
 | 4 | Уведомление редактору использует шаблон `REVIEWER_UNASSIGN`, написанный для рецензента | Текст не подходит редактору | Отдельный шаблон для редактора |
@@ -209,7 +208,7 @@ docker compose logs --tail=100 ojs | grep -i "vestnikDeadlines\|failed to be reg
 docker compose exec -T db sh -c 'mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" -e "SHOW CREATE TABLE vestnik_deadline_states\G"'
 ```
 
-Должен быть `UNIQUE KEY vestnik_deadline_states_review_id_idx (review_id)`. Если таблицы нет (чистая установка, плагин не включался), включите плагин в интерфейсе и повторите. Если таблица так и не появилась, это дефект миграции.
+Должен быть `UNIQUE KEY vestnik_deadline_states_review_id_idx (review_id)`. При запуске контейнера OJS миграция применяется автоматически, в том числе после восстановления эталона.
 
 ### 8.4. Задача в планировщике
 
@@ -243,14 +242,14 @@ SELECT review_id, date_notified, date_confirmed, declined, cancelled, date_compl
 
 `states = 0`, `test_events = 0`, назначения в исходном виде.
 
-### 8.7. Запуск по расписанию (после настройки cron)
+### 8.7. Запуск по расписанию
 
 ```bash
 docker compose exec -T ojs sh -c 'ps -eo pid,args | grep "[c]ron"'
-docker compose exec -T ojs tail -20 /tmp/scheduler.log
+docker compose exec -T ojs tail -20 /var/log/vestnik-scheduler.log
 ```
 
-Процесс `cron` должен быть запущен, в логе планировщика должны появляться строки `Running [...]`. Живая проверка на реальном времени:
+Контейнер OJS запускает cron после миграций. Cron вызывает планировщик OJS раз в минуту, а планировщик запускает проверку сроков в начале каждого часа. Проверка на тестовом стенде:
 
 1. Запомнить число записей в `email_log` и очистить Mailpit.
 2. Состарить дату уведомления у тестового назначения (больше 7, меньше 14 дней).

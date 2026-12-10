@@ -63,6 +63,11 @@ chown www-data:www-data /var/www/files config.inc.php
 chmod 600 config.inc.php
 VESTNIK_PLUGINS="$*" su -s /bin/sh -c 'php /opt/vestnik/docker/bootstrap.php' www-data
 
+install -m 0644 /opt/vestnik/docker/ojs-scheduler.cron /etc/cron.d/vestnik-ojs-scheduler
+touch /var/log/vestnik-scheduler.log
+chown www-data:www-data /var/log/vestnik-scheduler.log
+/usr/sbin/cron
+
 # Use file locks when running the image under AMD64 emulation.
 printf '%s\n' 'Mutex fcntl:/var/lock/apache2 default' > /etc/apache2/conf-enabled/vestnik-local.conf
 exec /usr/local/bin/pkp-start

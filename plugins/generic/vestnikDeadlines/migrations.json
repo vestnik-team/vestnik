@@ -1,0 +1,6 @@
+[
+    {
+        "id": "001-create-deadline-states",
+        "class": "APP\\plugins\\generic\\vestnikDeadlines\\VestnikDeadlineStatesMigration"
+    }
+]
