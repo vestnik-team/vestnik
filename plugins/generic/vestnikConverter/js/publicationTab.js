@@ -24,10 +24,25 @@
                     </label>
                     <p v-if="!sources.length">{{ labels.noSources }}</p>
                     <p v-if="!canStart">{{ labels.productionOnly }}</p>
+                    <label class="block">
+                        <span class="mb-1 block font-medium">{{ labels.mode }}</span>
+                        <select v-model="mode" class="block w-full max-w-lg rounded border border-light p-2" :disabled="busy || job.status === 'running'">
+                            <option value="draft">{{ labels.draftMode }}</option>
+                            <option value="issue">{{ labels.issueMode }}</option>
+                        </select>
+                    </label>
+                    <div v-if="mode === 'issue'" class="space-y-2">
+                        <p>{{ labels.issueHelp }}</p>
+                        <p v-if="issueError" role="alert">{{ issueError }}</p>
+                        <template v-if="issueDetails">
+                            <p>{{ issueSummary }}</p>
+                            <p v-if="issueDetails.doi">{{ labels.issueDoiLabel }} {{ issueDetails.doi }}</p>
+                        </template>
+                    </div>
                     <PkpButton
-                        :disabled="!canStart || !sourceId || busy || job.status === 'running'"
+                        :disabled="!canStart || !sourceId || busy || job.status === 'running' || (mode === 'issue' && !issueDetails)"
                         @click="start"
-                    >{{ labels.convert }}</PkpButton>
+                    >{{ mode === 'issue' ? labels.issueMode : labels.convert }}</PkpButton>
                     <p v-if="labels[job.status]" role="status">{{ labels[job.status] }}</p>
                     <p v-if="job.message" role="status">{{ job.message }} {{ job.detail }}</p>
                     <p v-if="error" role="alert">{{ error }}</p>
@@ -80,8 +95,24 @@
         data() {
             return {
                 labels, sourceId: '', job: {}, busy: true, error: '', timer: null, closed: false,
+                mode: 'draft', issueDetails: null, issueError: '', issueRequest: 0,
                 history: [], historyPage: 1, historyHasMore: false, historyBusy: true, historyError: false,
             };
+        },
+        computed: {
+            issueSummary() {
+                const details = this.issueDetails;
+                const pages = details.last_page ? `${details.first_page}–${details.last_page}` : details.first_page;
+                return labels.issueSummary
+                    .replace('%year%', details.year)
+                    .replace('%volume%', details.volume)
+                    .replace('%issue%', details.issue)
+                    .replace('%pages%', pages);
+            },
+        },
+        watch: {
+            mode: 'loadIssueDetails',
+            publicationId: 'loadIssueDetails',
         },
         mounted() {
             if (!this.shortcut) {
@@ -126,6 +157,32 @@
                     this.historyBusy = false;
                 }
             },
+            async loadIssueDetails() {
+                const request = ++this.issueRequest;
+                this.issueDetails = null;
+                this.issueError = '';
+                if (this.mode !== 'issue') {
+                    return;
+                }
+                try {
+                    const version = this.publicationId ? `?publicationId=${encodeURIComponent(this.publicationId)}` : '';
+                    const response = await fetch(`${this.endpoint()}/issueLayout${version}`, {
+                        headers: {'Accept': 'application/json'},
+                    });
+                    const details = await response.json();
+                    if (request === this.issueRequest && !this.closed) {
+                        if (response.ok) {
+                            this.issueDetails = details;
+                        } else {
+                            this.issueError = details.message || labels.requestError;
+                        }
+                    }
+                } catch {
+                    if (request === this.issueRequest && !this.closed) {
+                        this.issueError = labels.requestError;
+                    }
+                }
+            },
             async refresh() {
                 try {
                     const response = await fetch(this.endpoint(), {headers: {'Accept': 'application/json'}});
@@ -164,7 +221,7 @@
                             'Content-Type': 'application/json',
                             'X-CSRF-Token': labels.csrfToken,
                         },
-                        body: JSON.stringify({sourceId: this.sourceId, publicationId: this.publicationId}),
+                        body: JSON.stringify({sourceId: this.sourceId, publicationId: this.publicationId, mode: this.mode}),
                     });
                     const result = await response.json();
                     if (!response.ok) {
