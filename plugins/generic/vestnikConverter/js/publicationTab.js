@@ -44,13 +44,16 @@
                                     {{ entry.sourceName || labels.sourceLabel }} (#{{ entry.sourceId }})
                                     · {{ labels[entry.status] }}
                                 </p>
-                                <p v-if="entry.createdAt">{{ formatDate(entry.createdAt) }}</p>
+                                <p v-if="entry.createdAt">{{ labels.createdAt }} {{ formatDate(entry.createdAt) }}</p>
                                 <p v-if="entry.finishedAt">{{ labels.finishedAt }} {{ formatDate(entry.finishedAt) }}</p>
                                 <p v-if="entry.publicationId">{{ labels.publicationVersion }} {{ entry.publicationId }}</p>
                                 <p v-if="entry.message">{{ entry.message }} {{ entry.detail }}</p>
-                                <ul v-if="entry.results.length" style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem">
+                                <ul v-if="entry.results.length || entry.hasLog" style="display: flex; flex-wrap: wrap; gap: 0.5rem 1rem">
                                     <li v-for="name in entry.results" :key="name">
                                         <a class="underline" :href="resultUrl(entry.id, name)">{{ name }}</a>
+                                    </li>
+                                    <li v-if="entry.hasLog">
+                                        <a class="underline" :href="resultUrl(entry.id, 'log.txt')">{{ labels.downloadLog }}</a>
                                     </li>
                                 </ul>
                             </li>

@@ -16,6 +16,7 @@ class ConversionJobs
 {
     public const TABLE = 'vestnik_conversion_jobs';
     public const ARTIFACTS = ['article.pdf', 'article.tex', 'article.xml', 'article.zip'];
+    public const LOG_FILENAME = 'log.txt';
     private const INTERVALS = [5, 10, 20, 40, 60];
     private const DEADLINE_SECONDS = 1800;
 
@@ -74,6 +75,17 @@ class ConversionJobs
         }
         $file = Repo::submissionFile()->get($job->source_id, $job->submission_id);
         return $file?->getLocalizedData('name');
+    }
+
+    public static function logPath(object $job): string
+    {
+        $directory = Repo::submissionFile()->getSubmissionDir($job->context_id, $job->submission_id);
+        return $directory . "/vestnik-converter-logs/{$job->id}/" . self::LOG_FILENAME;
+    }
+
+    public static function hasLog(object $job): bool
+    {
+        return !$job->active && app()->get('file')->fs->fileExists(self::logPath($job));
     }
 
     public function start(Submission $submission, int $userId, SubmissionFile $source, object $stored, string $extension, array $metadata, ?int $publicationId = null): object
@@ -167,10 +179,12 @@ class ConversionJobs
             return;
         }
         if ($status === 200 && ($body['status'] ?? null) === 'failed') {
+            $this->saveLog($job, $client);
             $this->fail($job->id, 'conversion', $body['error'] ?? null);
             return;
         }
         if ($status === 200 && ($body['status'] ?? null) === 'done' && $this->import($job, $submission, $client)) {
+            $this->saveLog($job, $client);
             return;
         }
 
@@ -179,6 +193,18 @@ class ConversionJobs
             'attempt' => $attempt,
             'next_poll_at' => min(time() + self::INTERVALS[$attempt], $job->deadline_at),
         ]);
+    }
+
+    private function saveLog(object $job, ConverterClient $client): void
+    {
+        try {
+            $log = $client->log($job->remote_id);
+            if ($log !== null) {
+                app()->get('file')->fs->write(self::logPath($job), $log);
+            }
+        } catch (Throwable $error) {
+            error_log("Vestnik conversion log {$job->id}: " . $error->getMessage());
+        }
     }
 
     private function import(object $job, Submission $submission, ConverterClient $client): bool

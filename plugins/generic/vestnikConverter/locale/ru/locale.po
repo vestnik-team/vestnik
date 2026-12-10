@@ -105,3 +105,6 @@ msgstr "Кто запустил"
 
 msgid "plugins.generic.vestnikConverter.createdAt"
 msgstr "Запущено"
+
+msgid "plugins.generic.vestnikConverter.downloadLog"
+msgstr "Скачать лог"

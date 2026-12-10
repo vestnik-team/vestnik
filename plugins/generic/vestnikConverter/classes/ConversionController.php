@@ -111,21 +111,26 @@ class ConversionController extends PKPBaseController
         $jobId = $request->route('jobId');
         $name = $request->route('name');
         $job = DB::table(ConversionJobs::TABLE)->where('id', $jobId)
-            ->where('submission_id', $submission->getId())->where('status', 'done')->first();
-        if (!$job || !in_array($name, ConversionJobs::ARTIFACTS, true)) {
+            ->where('submission_id', $submission->getId())->where('context_id', $submission->getData('contextId'))->first();
+        if (!$job) {
             return response()->json(['error' => __('api.404.endpointNotFound')], 404);
         }
 
-        $id = json_decode($job->result_ids, true, flags: JSON_THROW_ON_ERROR)[$name] ?? null;
-        $file = $id ? Repo::submissionFile()->get($id, $submission->getId()) : null;
         $service = app()->get('file');
-        $stored = $file ? $service->get($file->getData('fileId')) : null;
-        if (!$stored || !$service->fs->fileExists($stored->path)) {
+        $path = null;
+        if ($name === ConversionJobs::LOG_FILENAME && !$job->active) {
+            $path = ConversionJobs::logPath($job);
+        } elseif ($job->status === 'done' && in_array($name, ConversionJobs::ARTIFACTS, true)) {
+            $id = json_decode($job->result_ids, true, flags: JSON_THROW_ON_ERROR)[$name] ?? null;
+            $file = $id ? Repo::submissionFile()->get($id, $submission->getId()) : null;
+            $path = $file ? $service->get($file->getData('fileId'))?->path : null;
+        }
+        if (!$path || !$service->fs->fileExists($path)) {
             return response()->json(['error' => __('api.404.endpointNotFound')], 404);
         }
 
-        return response()->streamDownload(static function () use ($service, $stored) {
-            $stream = $service->fs->readStream($stored->path);
+        return response()->streamDownload(static function () use ($service, $path) {
+            $stream = $service->fs->readStream($path);
             try {
                 fpassthru($stream);
             } finally {
@@ -152,6 +157,7 @@ class ConversionController extends PKPBaseController
             ) : null,
             'detail' => $job->error_detail,
             'results' => $job->status === 'done' ? ConversionJobs::ARTIFACTS : [],
+            'hasLog' => ConversionJobs::hasLog($job),
         ];
     }
 
