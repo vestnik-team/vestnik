@@ -6,7 +6,9 @@ use APP\core\Application;
 use APP\facades\Repo;
 use APP\handler\Handler;
 use APP\template\TemplateManager;
+use PKP\config\Config;
 use PKP\db\DAORegistry;
+use PKP\submissionFile\SubmissionFile;
 use PKP\security\authorization\SubmissionAccessPolicy;
 use PKP\security\Role;
 use PKP\linkAction\LinkAction;
@@ -15,6 +17,7 @@ use PKP\controllers\grid\users\reviewer\PKPReviewerGridHandler;
 use APP\plugins\generic\vestnikTags\classes\TagSuggester;
 use APP\plugins\generic\vestnikTags\classes\TagStorage;
 use APP\plugins\generic\vestnikTags\classes\ReviewerSuggester;
+use APP\plugins\generic\vestnikTags\classes\ArticleTextExtractor;
 
 class VestnikTagsHandler extends Handler
 {
@@ -59,6 +62,21 @@ class VestnikTagsHandler extends Handler
             return;
         }
 
+        // Проверяем POST-запрос до обработки файлов.
+        if ($request->isPost()) {
+            if (!$request->checkCSRF() || !$request->getUser()) {
+                http_response_code(403);
+                return;
+            }
+
+            $action = $_POST['tagAction'] ?? '';
+
+            if (!in_array($action, ['suggest', 'confirm', 'preview'], true)) {
+                http_response_code(400);
+                return;
+            }
+        }
+
         $publication = $submission->getCurrentPublication();
         $tags = $this->plugin->getTags($contextId);
         $allowedIds = array_column($tags, 'id');
@@ -73,29 +91,25 @@ class VestnikTagsHandler extends Handler
         $storage = new TagStorage();
         $reviewerSuggester = new ReviewerSuggester($tags);
 
-        $suggestedTags = $suggester->suggestTags(
-            $publication->getData('title') ?? [],
-            $publication->getData('abstract') ?? [],
-            $keywords
-        );
+        $suggestedTags = [];
+
+        // При изменении галочек повторно не анализируем файлы.
+        if (!$request->isPost() || $action !== 'preview') {
+            $articleTexts = $this->getArticleTexts($submissionId);
+
+            $suggestedTags = $suggester->suggestTags(
+                $publication->getData('title') ?? [],
+                $publication->getData('abstract') ?? [],
+                $keywords,
+                $articleTexts
+            );
+        }
 
         // Обработка сохранения и предварительного подбора.
         if ($request->isPost()) {
-            if (!$request->checkCSRF() || !$request->getUser()) {
-                http_response_code(403);
-                return;
-            }
-
-            $action = $_POST['tagAction'] ?? '';
-
             if ($action === 'suggest') {
                 $storage->saveSuggestedTags($submissionId, $suggestedTags);
                 http_response_code(204);
-                return;
-            }
-
-            if (!in_array($action, ['confirm', 'preview'], true)) {
-                http_response_code(400);
                 return;
             }
 
@@ -206,14 +220,24 @@ class VestnikTagsHandler extends Handler
             ['contexts' => ['backend']]
         );
 
-        // Источники совпадений для каждого предложенного тега.
+        // Источники совпадений и баллы предложенных тегов.
         $tagSources = array_column($suggestedTags, 'sources', 'id');
+        $tagScores = array_column($suggestedTags, 'score', 'id');
 
         $fieldNames = [
             'title' => 'Название',
             'abstract' => 'Аннотация',
             'keywords' => 'Ключевые слова',
+            'fullText' => 'Полный текст',
         ];
+
+        // Отображаем предложенные теги в порядке значимости.
+        $tagOrder = array_flip($suggestedIds);
+
+        usort($tags, function ($a, $b) use ($tagOrder) {
+            return ($tagOrder[$a['id']] ?? PHP_INT_MAX)
+                <=> ($tagOrder[$b['id']] ?? PHP_INT_MAX);
+        });
 
         $templateMgr->assign([
             'pageTitleTranslated' => 'Подбор рецензентов',
@@ -234,11 +258,92 @@ class VestnikTagsHandler extends Handler
                 . $this->plugin->getPluginPath()
                 . '/js/reviewerSuggestions.js',
             'tagSources' => $tagSources,
+            'tagScores' => $tagScores,
             'fieldNames' => $fieldNames,
         ]);
 
         $templateMgr->display(
             $this->plugin->getTemplateResource('reviewerSuggestions.tpl')
         );
+    }
+
+    // Извлекает текст из исходных файлов статьи.
+    private function getArticleTexts(int $submissionId): array
+    {
+        $files = Repo::submissionFile()
+            ->getCollector()
+            ->filterBySubmissionIds([$submissionId])
+            ->filterByFileStages([
+                SubmissionFile::SUBMISSION_FILE_SUBMISSION,
+            ])
+            ->getMany();
+
+        $extractor = new ArticleTextExtractor();
+        $genreDao = DAORegistry::getDAO('GenreDAO');
+
+        $texts = [];
+        $processedIds = [];
+
+        $filesDir = realpath(
+            Config::getVar('files', 'files_dir')
+        );
+
+        if ($filesDir === false) {
+            return [];
+        }
+
+        foreach ($files as $file) {
+            $genre = $genreDao->getById($file->getGenreId());
+
+            // Пропускаем дополнительные и зависимые файлы.
+            if (!$genre ||
+                $genre->getSupplementary() ||
+                $genre->getDependent()) {
+                continue;
+            }
+
+            $fileId = (int) $file->getData('fileId');
+
+            // Не анализируем один файл несколько раз.
+            if (isset($processedIds[$fileId])) {
+                continue;
+            }
+
+            $processedIds[$fileId] = true;
+
+            try {
+                $storedFile = app()->get('file')->get($fileId);
+
+                if (!$storedFile) {
+                    continue;
+                }
+
+                $path = realpath(
+                    $filesDir . '/' . $storedFile->path
+                );
+
+                if ($path === false ||
+                    !str_starts_with(
+                        $path,
+                        $filesDir . DIRECTORY_SEPARATOR
+                    ) ||
+                    !is_file($path)) {
+                    continue;
+                }
+
+                $text = $extractor->extract($path);
+
+                if ($text !== '') {
+                    $texts[] = $text;
+                }
+            } catch (\Exception $e) {
+                error_log(
+                    'VestnikTags: file extraction failed: '
+                    . $fileId
+                );
+            }
+        }
+
+        return array_values(array_unique($texts));
     }
 }

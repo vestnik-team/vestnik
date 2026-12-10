@@ -7,6 +7,7 @@ interface TagSuggesterInterface
     public function suggestTags(
         array $titles,
         array $abstracts,
-        array $keywords
+        array $keywords,
+        array $articleTexts = []
     ): array;
 }

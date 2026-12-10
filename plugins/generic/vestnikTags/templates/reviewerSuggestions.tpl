@@ -47,6 +47,17 @@
         background: #e9edef;
         text-align: left;
     }
+
+    .tag-score {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: #e5f1f7;
+        color: #006798;
+        font-size: 13px;
+        font-weight: 600;
+    }
 </style>
 
 <div class="pkp_page_content vestnik-reviewers">
@@ -68,6 +79,11 @@
         <input type="hidden" name="tagAction" value="confirm">
 
         <div id="selected-tags">
+
+            {if !$visibleIds}
+                <p>Подходящие теги автоматически не найдены.</p>
+            {/if}
+
             {foreach from=$tags item=tag}
                 {if in_array($tag.id, $visibleIds)}
 
@@ -80,6 +96,13 @@
                                 {if in_array($tag.id, $effectiveTags)}checked{/if}>
 
                             {$tag.name.ru|escape}
+
+                            {if isset($tagScores[$tag.id])}
+                                <span class="tag-score">
+                                    {$tagScores[$tag.id]}/15
+                                </span>
+                            {/if}
+
                         </label>
 
                         {if isset($tagSources[$tag.id])}
@@ -89,8 +112,13 @@
 
                                     <div>
                                         {$fieldNames[$source.field]|escape}:
-                                        «{$source.matchedText|escape}»
-                                        ({$source.locale|escape})
+
+                                        {if $source.field === 'fullText'}
+                                            {$source.count|escape} упоминаний
+                                        {else}
+                                            «{$source.matchedText|escape}»
+                                            ({$source.locale|escape})
+                                        {/if}
                                     </div>
 
                                 {/foreach}
