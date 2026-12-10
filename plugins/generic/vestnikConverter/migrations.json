@@ -1,0 +1,10 @@
+[
+    {
+        "id": "001-create-conversion-jobs",
+        "class": "APP\\plugins\\generic\\vestnikConverter\\classes\\CreateConversionJobs"
+    },
+    {
+        "id": "002-add-conversion-history-fields",
+        "class": "APP\\plugins\\generic\\vestnikConverter\\classes\\AddConversionHistoryFields"
+    }
+]

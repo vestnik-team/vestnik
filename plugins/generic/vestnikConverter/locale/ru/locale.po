@@ -9,3 +9,99 @@ msgstr "Вестник — конвертация статей"
 
 msgid "plugins.generic.vestnikConverter.description"
 msgstr "Подключает сервис конвертации рукописей к OJS."
+
+msgid "plugins.generic.vestnikConverter.tabLabel"
+msgstr "Конвертация"
+
+msgid "plugins.generic.vestnikConverter.sourceLabel"
+msgstr "Исходный файл"
+
+msgid "plugins.generic.vestnikConverter.sourcePlaceholder"
+msgstr "Выберите файл"
+
+msgid "plugins.generic.vestnikConverter.noSources"
+msgstr "В статье нет исходных файлов DOCX, TEX или ZIP."
+
+msgid "plugins.generic.vestnikConverter.convert"
+msgstr "Сконвертировать"
+
+msgid "plugins.generic.vestnikConverter.running"
+msgstr "В работе"
+
+msgid "plugins.generic.vestnikConverter.done"
+msgstr "Готово"
+
+msgid "plugins.generic.vestnikConverter.failed"
+msgstr "Ошибка"
+
+msgid "plugins.generic.vestnikConverter.requestError"
+msgstr "Не удалось получить данные о конвертации. Обновите карточку статьи."
+
+msgid "plugins.generic.vestnikConverter.error.productionOnly"
+msgstr "Конвертацию можно запустить на этапе «Публикация» рабочего потока."
+
+msgid "plugins.generic.vestnikConverter.error.invalidSource"
+msgstr "Выберите доступный исходник DOCX, TEX или ZIP из этой статьи."
+
+msgid "plugins.generic.vestnikConverter.error.largeSource"
+msgstr "Размер исходника превышает 20 МиБ."
+
+msgid "plugins.generic.vestnikConverter.error.rejected"
+msgstr "Конвертер отклонил исходник."
+
+msgid "plugins.generic.vestnikConverter.error.unconfirmed"
+msgstr "Сервис не подтвердил запуск конвертации. Повторный запуск может создать второе задание."
+
+msgid "plugins.generic.vestnikConverter.error.deadline"
+msgstr "Сервис не подтвердил завершение конвертации за 30 минут."
+
+msgid "plugins.generic.vestnikConverter.error.unavailable"
+msgstr "Статья или плагин больше недоступны для фоновой обработки."
+
+msgid "plugins.generic.vestnikConverter.error.missing"
+msgstr "Задание или его результаты больше недоступны в конвертере."
+
+msgid "plugins.generic.vestnikConverter.error.conversion"
+msgstr "Сервис не смог сконвертировать исходник."
+
+msgid "plugins.generic.vestnikConverter.error.import"
+msgstr "Не удалось сохранить результаты конвертации в статье."
+
+msgid "plugins.generic.vestnikConverter.error.invalidPublication"
+msgstr "Выбранная версия публикации недоступна для этой статьи."
+
+msgid "plugins.generic.vestnikConverter.history"
+msgstr "История конвертаций"
+
+msgid "plugins.generic.vestnikConverter.emptyHistory"
+msgstr "Записей пока нет."
+
+msgid "plugins.generic.vestnikConverter.previous"
+msgstr "Предыдущая"
+
+msgid "plugins.generic.vestnikConverter.next"
+msgstr "Следующая"
+
+msgid "plugins.generic.vestnikConverter.journal"
+msgstr "Журнал конвертаций"
+
+msgid "plugins.generic.vestnikConverter.publicationVersion"
+msgstr "ID версии публикации"
+
+msgid "plugins.generic.vestnikConverter.finishedAt"
+msgstr "Завершено"
+
+msgid "plugins.generic.vestnikConverter.articleId"
+msgstr "ID статьи"
+
+msgid "plugins.generic.vestnikConverter.allStatuses"
+msgstr "Все статусы"
+
+msgid "plugins.generic.vestnikConverter.filter"
+msgstr "Применить"
+
+msgid "plugins.generic.vestnikConverter.initiator"
+msgstr "Кто запустил"
+
+msgid "plugins.generic.vestnikConverter.createdAt"
+msgstr "Запущено"
