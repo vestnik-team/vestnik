@@ -90,10 +90,23 @@ function renderReviewers(reviewers) {
 
                     observer.disconnect();
 
+                    search.focus();
                     search.value = reviewer.name;
+
                     search.dispatchEvent(new Event('input', {
                         bubbles: true
                     }));
+
+                    setTimeout(() => {
+                        search.dispatchEvent(new KeyboardEvent('keyup', {
+                            key: 'Enter',
+                            code: 'Enter',
+                            keyCode: 13,
+                            which: 13,
+                            bubbles: true,
+                            cancelable: true
+                        }));
+                    }, 300);
                 });
 
                 observer.observe(document.body, {
