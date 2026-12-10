@@ -26,6 +26,40 @@ MAIN = r"""\documentclass{article}
 
 
 class ProjectTest(unittest.TestCase):
+    def test_bibtex_runs_only_for_citations_in_the_aux_tree(self):
+        cases = (
+            ("no-citations", "", "Included text.", False),
+            ("nocite", r"\nocite{*}", "Included text.", True),
+            ("included-citation", "", r"Included text and citation \cite{test}.", True),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image = root / "sample.png"
+            Image.new("RGB", (20, 10), "navy").save(image)
+            for name, main_citation, included_text, expects_bibtex in cases:
+                with self.subTest(case=name), patch.object(conversion, "RESULTS_DIR", root / "results"):
+                    source = root / f"{name}.zip"
+                    main = MAIN.replace(r"\input{parts/text}", r"\include{parts/text}")
+                    main = main.replace(r"\bibliographystyle", main_citation + "\n" + r"\bibliographystyle")
+                    with ZipFile(source, "w") as archive:
+                        archive.writestr("B.tex", main)
+                        archive.writestr("parts/text.tex", included_text)
+                        archive.writestr("unrelated.aux", r"\citation{test}" + "\n")
+                        archive.writestr(
+                            "refs.bib", "@book{test,title={The Reference},author={Jane Smith},"
+                            "year={2026},publisher={Test Press}}",
+                        )
+                        archive.write(image, "figures/sample.png")
+                    result = conversion.convert_document(name, str(source))
+                    self.assertEqual(result["status"], "done")
+                    with ZipFile(result["archive_path"]) as archive:
+                        self.assertTrue(archive.read("article.pdf").startswith(b"%PDF-"))
+                        ElementTree.fromstring(archive.read("article.xml"))
+                        log = archive.read("log.txt").decode()
+                    self.assertEqual("\n$ bibtex article\n" in log, expects_bibtex)
+                    self.assertEqual("Запуск BibTeX пропущен" in log, not expects_bibtex)
+                    self.assertNotIn("I found no \\citation commands", log)
+
     def test_zip_has_structured_article_and_portable_assets(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

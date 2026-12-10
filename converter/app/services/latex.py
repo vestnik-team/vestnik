@@ -15,6 +15,8 @@ COMMENT = re.compile(r"(?m)((?<!\\)(?:\\\\)*)%[^\n]*")
 LITERAL_INCLUDE = re.compile(
     r"\\(?:input|include|subfile)(?![A-Za-z@])\s*(?:\{([^{}\n]+)\}|([^\s\\{}%]+))"
 )
+AUX_INCLUDE = re.compile(r"\\@input\{([^{}\r\n]+\.aux)\}")
+AUX_CITATION = re.compile(r"\\citation\{\s*[^},\s]")
 
 
 def read_tex(path: Path) -> str:
@@ -88,6 +90,28 @@ def project_file(raw_path: str, bases: tuple[Path, ...], root: Path) -> Path | N
         if path.is_relative_to(root) and path.is_file():
             return path
     return None
+
+
+def aux_has_citations(aux: Path) -> bool:
+    """Follow the .aux files BibTeX reads, including those from LaTeX's \\include."""
+    cwd = aux.parent
+    pending = [aux]
+    seen = set()
+    while pending:
+        path = pending.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        with path.open(encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                if AUX_CITATION.match(line):
+                    return True
+                include = AUX_INCLUDE.match(line)
+                if include:
+                    child = project_file(include[1], (cwd,), cwd)
+                    if child is not None and child not in seen:
+                        pending.append(child)
+    return False
 
 
 def latex_for_pandoc(entry: Path, root: Path, log) -> str:
