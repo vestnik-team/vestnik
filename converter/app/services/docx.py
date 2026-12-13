@@ -23,7 +23,8 @@ LOWERCASE_GREEK = re.compile(
     r"varsigma|tau|upsilon|phi|varphi|chi|psi|omega)(?![A-Za-z])"
 )
 MATH_MARKERS = {
-    "f": ("дроби", re.compile(r"\\(?:[dt]?frac)\b")),
+    # Word хранит биномиальный коэффициент как дробь без черты.
+    "f": ("дроби", re.compile(r"\\(?:[dt]?(?:frac|binom))\b")),
     "rad": ("корни", re.compile(r"\\sqrt\b")),
     "m": ("матрицы", re.compile(r"\\begin\{(?:[pbBvV]?matrix|smallmatrix|array)\}")),
     "bar": ("черты над и под выражением", re.compile(r"\\(?:bar|overline|underline)\b")),
