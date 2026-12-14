@@ -1,0 +1,80 @@
+% Настройки черновика DOCX, который собирается через XeLaTeX.
+\IfFontExistsTF{Times New Roman}{\babelfont{rm}{Times New Roman}}{}
+% Символы Word, набранные обычным текстом, могут отсутствовать в основном шрифте.
+\newfontface\vestnikSymbolFont{DejaVu Sans}
+\newfontface\vestnikMathSymbolFont{Latin Modern Math}
+\DeclareRobustCommand{\vestnikTextGlyph}[1]{%
+  \iffontchar\font`#1 #1\else
+    {\vestnikSymbolFont\iffontchar\font`#1 #1\else\vestnikMathSymbolFont#1\fi}%
+  \fi
+}
+% Основание и комбинируемые акценты должны отрисоваться одним шрифтом.
+\DeclareRobustCommand{\vestnikTextAccent}[1]{{\vestnikSymbolFont#1}}
+\AtBeginDocument{%
+  \pdfstringdefDisableCommands{%
+    \def\vestnikTextGlyph#1{#1}%
+    \def\vestnikTextAccent#1{#1}%
+  }%
+}
+\usepackage{indentfirst}
+\usepackage{xcolor}
+\usepackage[export]{adjustbox}
+\setkeys{Gin}{max width=\linewidth,max height=0.85\textheight,keepaspectratio}
+\usepackage{caption}
+\usepackage{array,booktabs,longtable,needspace}
+\captionsetup[figure]{labelsep=period,justification=centering}
+\captionsetup[table]{labelsep=newline,justification=raggedleft,singlelinecheck=false}
+
+% Измеряем небольшую таблицу с подписью как единый блок.
+% Если она выше страницы, longtable перенесёт строки и повторит шапку.
+\newsavebox{\vestnikTableBox}
+\newcommand{\vestnikLongTable}[4]{%
+  \par\begingroup
+  \renewcommand{\arraystretch}{1.12}%
+  #1\begin{longtable}{#2}#3\endhead#4\end{longtable}%
+  \endgroup
+}
+\newcommand{\vestnikPlaceTable}[4]{%
+  \par\addvspace{\medskipamount}\begingroup
+  \renewcommand{\arraystretch}{1.12}%
+  \setbox\vestnikTableBox=\vbox{%
+    \hsize=\linewidth
+    #1\nointerlineskip
+    \hbox to \linewidth{\hfil\begin{tabular}{#2}#3#4\end{tabular}\hfil}%
+  }%
+  \ifdim\dimexpr\ht\vestnikTableBox+\dp\vestnikTableBox\relax>\textheight
+    \vestnikLongTable{#1}{#2}{#3}{#4}%
+  \else
+    \Needspace{\dimexpr\ht\vestnikTableBox+\dp\vestnikTableBox\relax}%
+    \nointerlineskip\box\vestnikTableBox
+  \fi
+  \endgroup\par\addvspace{\medskipamount}%
+}
+
+% Pandoc использует \hl из soul, чей анализатор может терять кириллицу.
+% Оформляем каждое слово текущим шрифтом и оставляем переносы между словами.
+\ExplSyntaxOn
+\cs_set_protected:Npn \hl #1
+  {
+    \group_begin:
+    \setlength{\fboxsep}{0pt}
+    \seq_set_split:Nnn \l_tmpa_seq { ~ } {#1}
+    \seq_map_indexed_inline:Nn \l_tmpa_seq
+      {
+        \int_compare:nNnT {##1} > {1} { \space }
+        \tl_if_blank:nF {##2} { \colorbox{yellow}{\strut ##2} }
+      }
+    \group_end:
+  }
+\ExplSyntaxOff
+
+\makeatletter
+\@ifpackageloaded{soul}{%
+  \usepackage[normalem]{ulem}%
+  \let\st\sout
+  \let\ul\uline
+}{}%
+\AtBeginDocument{%
+  \iflanguage{russian}{\renewcommand{\figurename}{Рис.}}{\renewcommand{\figurename}{Fig.}}%
+}
+\makeatother

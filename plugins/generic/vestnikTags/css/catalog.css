@@ -1,0 +1,145 @@
+.vestnik-catalog {
+    padding: 24px;
+}
+
+.vestnik-catalog h1 {
+    font-size: 26px;
+    color: #002d42;
+    margin-bottom: 12px;
+}
+
+.vestnik-catalog h2 {
+    font-size: 18px;
+    color: #002d42;
+    margin-bottom: 20px;
+}
+
+.catalog-description {
+    color: #555;
+    margin-bottom: 24px;
+}
+
+.catalog-section {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 20px;
+    margin-bottom: 24px;
+    border-radius: 4px;
+}
+
+.catalog-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+}
+
+.catalog-form label {
+    flex: 1;
+    min-width: 180px;
+    font-weight: 600;
+}
+
+.vestnik-catalog input:not([type="hidden"]),
+.vestnik-catalog textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.vestnik-catalog textarea {
+    resize: vertical;
+}
+
+.catalog-form input,
+.catalog-form textarea {
+    margin-top: 6px;
+}
+
+.catalog-header,
+.catalog-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr 190px;
+    gap: 12px;
+    padding: 12px;
+    align-items: center;
+}
+
+.catalog-header {
+    background: #e8eced;
+    color: #002d42;
+    font-weight: 600;
+}
+
+.catalog-row {
+    border-bottom: 1px solid #ddd;
+}
+
+.catalog-row:nth-child(even) {
+    background: #fafafa;
+}
+
+.catalog-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.catalog-button {
+    padding: 8px 12px;
+    background: #fff;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+    color: #006798;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.catalog-button:hover {
+    background: #edf5f9;
+}
+
+.catalog-button.primary {
+    background: #006798;
+    border-color: #006798;
+    color: #fff;
+}
+
+.catalog-button.danger {
+    color: #d00550;
+}
+
+.catalog-button.danger:hover {
+    background: #fff0f4;
+}
+
+.catalog-error {
+    padding: 12px;
+    margin-bottom: 20px;
+    background: #fff0f4;
+    color: #d00550;
+    border: 1px solid #d00550;
+}
+
+@media (max-width: 1000px) {
+    .catalog-header {
+        display: none;
+    }
+
+    .catalog-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .catalog-row {
+        grid-template-columns: 1fr;
+    }
+}

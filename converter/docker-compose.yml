@@ -1,0 +1,81 @@
+services:
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      - converter_queue
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build: .
+    image: ${COMPOSE_PROJECT_NAME:-vestnik-release}-converter:latest
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "127.0.0.1:${CONVERTER_PORT:-18000}:8000"
+    networks:
+      default:
+        aliases:
+          - converter-api
+      converter_queue:
+    environment:
+      CONVERTER_REDIS_URL: redis://redis:6379/0
+      CONVERTER_JOB_RETENTION_SECONDS: ${CONVERTER_JOB_RETENTION_SECONDS:-86400}
+    volumes:
+      - converter_storage:/app/storage
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "--noproxy", "*", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  worker:
+    build: .
+    image: ${COMPOSE_PROJECT_NAME:-vestnik-release}-converter:latest
+    command: rq worker conversion --url redis://redis:6379/0
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1024m
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=384m,mode=1777
+    networks:
+      - converter_queue
+    environment:
+      CONVERTER_REDIS_URL: redis://redis:6379/0
+      CONVERTER_TEX_TIMEOUT_SECONDS: ${CONVERTER_TEX_TIMEOUT_SECONDS:-60}
+      CONVERTER_TEX_MEMORY_MB: ${CONVERTER_TEX_MEMORY_MB:-512}
+    volumes:
+      # The API initializes an empty volume with the image's writable directories.
+      - type: volume
+        source: converter_storage
+        target: /app/storage
+        volume:
+          nocopy: true
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  converter_queue:
+    internal: true
+
+volumes:
+  redis_data:
+  converter_storage:

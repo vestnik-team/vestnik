@@ -1,0 +1,6 @@
+.env
+.DS_Store
+/plugins/*/*/vendor/
+__pycache__/
+.env.tmp.*
+draft/

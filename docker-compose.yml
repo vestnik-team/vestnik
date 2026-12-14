@@ -1,0 +1,86 @@
+name: vestnik-release
+
+include:
+  - ./converter/docker-compose.yml
+
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: ojs
+      MARIADB_USER: ojs
+      MARIADB_PASSWORD: ${OJS_DB_PASSWORD:?Set OJS_DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./seed/db.sql.gz:/docker-entrypoint-initdb.d/journal.sql.gz:ro
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  mailpit:
+    image: ghcr.io/axllent/mailpit:v1.33.1
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-18025}:8025"
+    restart: unless-stopped
+
+  ojs:
+    image: ${COMPOSE_PROJECT_NAME:-vestnik-release}-ojs
+    build: ./docker
+    platform: linux/amd64
+    user: "0:0"
+    environment:
+      OJS_BASE_URL: http://localhost:${OJS_PORT:-18080}
+      OJS_DB_PASSWORD: ${OJS_DB_PASSWORD:?Set OJS_DB_PASSWORD in .env}
+      OJS_ADMIN_PASSWORD: ${OJS_ADMIN_PASSWORD:?Set OJS_ADMIN_PASSWORD in .env}
+      OJS_TEST_PASSWORD: ${OJS_TEST_PASSWORD:?Set OJS_TEST_PASSWORD in .env}
+      VESTNIK_CONVERTER_URL: ${VESTNIK_CONVERTER_URL:-http://converter-api:8000}
+      SERVERNAME: localhost
+      PKP_CONF: /var/www/html/config.inc.php
+      PKP_CLI_INSTALL: "0"
+    ports:
+      - "127.0.0.1:${OJS_PORT:-18080}:80"
+    volumes:
+      - ojs_app:/var/www/html
+      - ojs_files:/var/www/files
+      - ./seed/files.tar.gz:/opt/vestnik/files.tar.gz:ro
+      - ./docker:/opt/vestnik/docker:ro
+      - ./plugins:/opt/vestnik/plugins
+    command: ["/bin/sh", "/opt/vestnik/docker/entrypoint.sh"]
+    # Apache only starts after bootstrap has registered plugins and applied migrations.
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 80) ? 0 : 1);"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 6m
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    restart: unless-stopped
+
+  conversion-poller:
+    image: ${COMPOSE_PROJECT_NAME:-vestnik-release}-ojs
+    platform: linux/amd64
+    init: true
+    user: "33:33"
+    working_dir: /var/www/html
+    entrypoint: ["php", "/opt/vestnik/plugins/generic/vestnikConverter/worker.php"]
+    environment:
+      VESTNIK_CONVERTER_URL: ${VESTNIK_CONVERTER_URL:-http://converter-api:8000}
+    volumes_from:
+      - ojs
+    depends_on:
+      ojs:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  ojs_app:
+  ojs_files:

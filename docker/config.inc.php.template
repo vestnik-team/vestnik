@@ -1,0 +1,32 @@
+<?php exit; ?>
+[general]
+base_url = OJS_BASE_URL
+allowed_hosts = OJS_ALLOWED_HOSTS
+time_zone = Asia/Novosibirsk
+restful_urls = On
+enable_beacon = Off
+session_cookie_name = VESTNIKRELEASE
+
+[database]
+driver = mysqli
+host = db
+port = 3306
+username = ojs
+password = OJS_DB_PASSWORD
+name = ojs
+
+[i18n]
+locale = ru
+
+[files]
+files_dir = /var/www/files
+
+[email]
+default = smtp
+smtp_server = mailpit
+smtp_port = 1025
+smtp_username = ""
+smtp_password = ""
+
+[oai]
+repository_id = ojs.localhost
