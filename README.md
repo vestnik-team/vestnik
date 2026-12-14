@@ -45,7 +45,7 @@ sh start.sh
 
 ## 4. Остановка и повторный запуск
 
-Для стандартного проекта `vestnik-release` команды `docker compose stop`, `down`, `ps` и `logs` работают из корня проекта и после переключения с `main`. Для запуска используйте `./start.sh`, чтобы Compose получил пароли из нужного файла. Если вы меняли `COMPOSE_PROJECT_NAME` в `release/.env`, укажите этот файл явно, например `docker compose --env-file release/.env down`.
+Для стандартного проекта `vestnik-release` команды `docker compose stop`, `down`, `ps` и `logs` работают из корня проекта даже без корневого `.env`. Для запуска используйте `./start.sh`. Скрипт выбирает файл настроек и проверяет все четыре пароля до создания контейнеров. Если вы меняли `COMPOSE_PROJECT_NAME` в `release/.env`, укажите этот файл явно, например `docker compose --env-file release/.env down`.
 
 ```sh
 docker compose down

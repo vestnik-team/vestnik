@@ -37,10 +37,15 @@ if [ ! -e "$env_file" ]; then
 fi
 printf 'Настройки и пароли релиза → %s\n' "$env_file"
 
-if [ -z "${OJS_TEST_PASSWORD:-}" ] && ! grep -Eq '^[[:space:]]*OJS_TEST_PASSWORD[[:space:]]*=[[:space:]]*[^[:space:]#]' "$env_file"; then
-    printf 'Заполните OJS_TEST_PASSWORD в %s перед запуском.\n' "$env_file" >&2
-    exit 1
-fi
+# Let Compose resolve quotes and shell overrides without printing the passwords.
+docker compose --env-file "$env_file" -f - config --quiet <<'YAML'
+services: {}
+x-required:
+  - ${OJS_DB_PASSWORD:?Заполните OJS_DB_PASSWORD}
+  - ${DB_ROOT_PASSWORD:?Заполните DB_ROOT_PASSWORD}
+  - ${OJS_ADMIN_PASSWORD:?Заполните OJS_ADMIN_PASSWORD}
+  - ${OJS_TEST_PASSWORD:?Заполните OJS_TEST_PASSWORD}
+YAML
 
 docker compose --env-file "$env_file" up -d --build --wait --wait-timeout 420
 url=$(docker compose --env-file "$env_file" exec -T ojs printenv OJS_BASE_URL)

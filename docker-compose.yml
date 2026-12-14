@@ -3,14 +3,15 @@ name: vestnik-release
 include:
   - ./converter/docker-compose.yml
 
+# Compose parses this file even for down and ps. start.sh validates credentials before up.
 services:
   db:
     image: mariadb:10.11
     environment:
       MARIADB_DATABASE: ojs
       MARIADB_USER: ojs
-      MARIADB_PASSWORD: ${OJS_DB_PASSWORD:?Set OJS_DB_PASSWORD in .env}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+      MARIADB_PASSWORD: ${OJS_DB_PASSWORD:-}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-}
     volumes:
       - db_data:/var/lib/mysql
       - ./seed/db.sql.gz:/docker-entrypoint-initdb.d/journal.sql.gz:ro
@@ -34,9 +35,8 @@ services:
     user: "0:0"
     environment:
       OJS_BASE_URL: http://localhost:${OJS_PORT:-18080}
-      OJS_DB_PASSWORD: ${OJS_DB_PASSWORD:?Set OJS_DB_PASSWORD in .env}
-      OJS_ADMIN_PASSWORD: ${OJS_ADMIN_PASSWORD:?Set OJS_ADMIN_PASSWORD in .env}
-      # Only needed to initialize users. Compose also reads this file for down, ps and logs.
+      OJS_DB_PASSWORD: ${OJS_DB_PASSWORD:-}
+      OJS_ADMIN_PASSWORD: ${OJS_ADMIN_PASSWORD:-}
       OJS_TEST_PASSWORD: ${OJS_TEST_PASSWORD:-}
       VESTNIK_CONVERTER_URL: ${VESTNIK_CONVERTER_URL:-http://converter-api:8000}
       SERVERNAME: localhost
