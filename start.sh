@@ -37,6 +37,11 @@ if [ ! -e "$env_file" ]; then
 fi
 printf 'Настройки и пароли релиза → %s\n' "$env_file"
 
+if [ -z "${OJS_TEST_PASSWORD:-}" ] && ! grep -Eq '^[[:space:]]*OJS_TEST_PASSWORD[[:space:]]*=[[:space:]]*[^[:space:]#]' "$env_file"; then
+    printf 'Заполните OJS_TEST_PASSWORD в %s перед запуском.\n' "$env_file" >&2
+    exit 1
+fi
+
 docker compose --env-file "$env_file" up -d --build --wait --wait-timeout 420
 url=$(docker compose --env-file "$env_file" exec -T ojs printenv OJS_BASE_URL)
 curl --noproxy '*' -fsSL --max-time 30 -b currentLocale=ru -o /dev/null "$url/vestnik-it/ru"

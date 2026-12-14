@@ -36,7 +36,8 @@ services:
       OJS_BASE_URL: http://localhost:${OJS_PORT:-18080}
       OJS_DB_PASSWORD: ${OJS_DB_PASSWORD:?Set OJS_DB_PASSWORD in .env}
       OJS_ADMIN_PASSWORD: ${OJS_ADMIN_PASSWORD:?Set OJS_ADMIN_PASSWORD in .env}
-      OJS_TEST_PASSWORD: ${OJS_TEST_PASSWORD:?Set OJS_TEST_PASSWORD in .env}
+      # Only needed to initialize users. Compose also reads this file for down, ps and logs.
+      OJS_TEST_PASSWORD: ${OJS_TEST_PASSWORD:-}
       VESTNIK_CONVERTER_URL: ${VESTNIK_CONVERTER_URL:-http://converter-api:8000}
       SERVERNAME: localhost
       PKP_CONF: /var/www/html/config.inc.php
