@@ -10,6 +10,7 @@ class TagSuggester implements TagSuggesterInterface
         'title' => 5,
         'abstract' => 3,
         'keywords' => 4,
+        'fullText' => 3,
     ];
 
     private const MIN_SCORE = 3;
@@ -148,18 +149,6 @@ class TagSuggester implements TagSuggesterInterface
                 }
             }
 
-            // Начисляем баллы один раз за каждый источник.
-            $fieldScores = [
-                'title' => 0,
-                'abstract' => 0,
-                'keywords' => 0,
-                'fullText' => 0,
-            ];
-
-            foreach ($matchedFields as $field => $matched) {
-                $fieldScores[$field] = self::FIELD_WEIGHTS[$field];
-            }
-
             // Подсчитываем уникальные упоминания в тексте.
             $frequency = 0;
 
@@ -167,12 +156,7 @@ class TagSuggester implements TagSuggesterInterface
                 $frequency += self::countUniqueMatches($matches);
             }
 
-            $fieldScores['fullText'] = match (true) {
-                $frequency >= 6 => 3,
-                $frequency >= 4 => 2,
-                $frequency >= 2 => 1,
-                default => 0,
-            };
+            $scores = self::calculateScores($matchedFields, $frequency);
 
             if ($frequency > 0) {
                 $sources[] = [
@@ -183,14 +167,11 @@ class TagSuggester implements TagSuggesterInterface
                 ];
             }
 
-            $score = array_sum($fieldScores);
-
-            if ($score >= self::MIN_SCORE) {
+            if ($scores['score'] >= self::MIN_SCORE) {
                 $result[] = [
                     'id' => $tag['id'],
                     'name' => $tag['name'],
-                    'score' => $score,
-                    'fieldScores' => $fieldScores,
+                    ...$scores,
                     'frequency' => $frequency,
                     'sources' => array_values(
                         array_unique($sources, SORT_REGULAR)
@@ -200,15 +181,51 @@ class TagSuggester implements TagSuggesterInterface
         }
 
         // Сортируем теги по значимости.
-        usort($result, function ($a, $b) {
-            return ($b['score'] <=> $a['score'])
-                ?: ($b['fieldScores']['title'] <=> $a['fieldScores']['title'])
-                ?: ($b['fieldScores']['keywords'] <=> $a['fieldScores']['keywords'])
-                ?: ($b['fieldScores']['abstract'] <=> $a['fieldScores']['abstract'])
-                ?: strcmp($a['id'], $b['id']);
-        });
+        usort($result, [self::class, 'compareScores']);
 
         return array_slice($result, 0, self::MAX_TAGS);
+    }
+
+    public static function compareScores(array $a, array $b): int
+    {
+        return ($b['score'] <=> $a['score'])
+            ?: ($b['fieldScores']['title'] <=> $a['fieldScores']['title'])
+            ?: ($b['fieldScores']['keywords'] <=> $a['fieldScores']['keywords'])
+            ?: ($b['fieldScores']['abstract'] <=> $a['fieldScores']['abstract'])
+            ?: strcmp($a['id'], $b['id']);
+    }
+
+    // Оценки по шкале 0–5 и взвешенная релевантность.
+    // $matchedFields также принимает ненулевые fieldScores старых предложений.
+    public static function calculateScores(array $matchedFields, int $frequency): array
+    {
+        $fieldRatings = [
+            'title' => empty($matchedFields['title']) ? 0 : 5,
+            'keywords' => empty($matchedFields['keywords']) ? 0 : 5,
+            'abstract' => empty($matchedFields['abstract']) ? 0 : 5,
+            'fullText' => match (true) {
+                $frequency >= 6 => 5,
+                $frequency >= 4 => 4,
+                default => max(0, $frequency),
+            },
+        ];
+
+        $weightedSum = 0;
+        $fieldScores = [];
+        foreach (self::FIELD_WEIGHTS as $field => $weight) {
+            $weighted = $weight * $fieldRatings[$field];
+            $weightedSum += $weighted;
+            $fieldScores[$field] = $weighted / 5;
+        }
+
+        return [
+            'score' => $weightedSum / 5,
+            'fieldScores' => $fieldScores,
+            'fieldRatings' => $fieldRatings,
+            'relevancePercent' => (int) round(
+                100 * $weightedSum / (5 * array_sum(self::FIELD_WEIGHTS))
+            ),
+        ];
     }
 
     // Проверяет наличие целого слова или словосочетания в тексте.
