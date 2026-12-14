@@ -22,7 +22,7 @@ class ReviewerSuggester
         array $articleTags,
         bool $board = false
     ): array {
-        $excludedIds = $this->getExcludedIds($submissionId);
+        $excludedIds = $this->getExcludedIds($contextId, $submissionId, $board);
         $load = $board ? $this->getBoardLoad($contextId) : $this->getReviewerLoad();
 
         $reviewers = Repo::user()->getCollector()
@@ -101,8 +101,8 @@ class ReviewerSuggester
             ->all();
     }
 
-    // Получает ID авторов и уже назначавшихся рецензентов статьи.
-    private function getExcludedIds(int $submissionId): array
+    // Получает ID авторов и уже назначавшихся участников статьи.
+    private function getExcludedIds(int $contextId, int $submissionId, bool $board): array
     {
         $reviewerIds = DB::table('review_assignments')
             ->where('submission_id', $submissionId)
@@ -121,9 +121,13 @@ class ReviewerSuggester
             ->pluck('users.user_id')
             ->all();
 
+        $boardIds = $board ? BoardPool::assignments($contextId)
+            ->where('stage_assignments.submission_id', $submissionId)
+            ->pluck('stage_assignments.user_id')->all() : [];
+
         return array_values(array_unique(array_map(
             'intval',
-            array_merge($reviewerIds, $authorIds)
+            array_merge($reviewerIds, $authorIds, $boardIds)
         )));
     }
 }

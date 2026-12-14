@@ -94,6 +94,32 @@ function setBoardSearch(search, name, boardRole) {
     }
 }
 
+// После закрытия штатного окна повторно получаем список с сервера.
+function refreshAfterAssignment(search) {
+    // Следим за внешним окном, а не за полем поиска: форма может перерисовываться.
+    const dialog = search.closest('.ui-dialog, [role="dialog"]') ||
+        search.closest('.ui-dialog-content');
+    if (!dialog) return;
+
+    const observer = new MutationObserver(() => {
+        if (dialog.isConnected && dialog.getClientRects().length &&
+            !dialog.hidden && dialog.getAttribute('aria-hidden') !== 'true') return;
+
+        observer.disconnect();
+        inviteStatus.textContent = '';
+        updateReviewers(false);
+    });
+
+    observer.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+    observer.observe(dialog, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'hidden', 'aria-hidden']
+    });
+}
+
 // Общий автопоиск кандидата: роль (для редколлегии), имя, штатный поиск.
 let searchObserver = null;
 let searchTimeout = null;
@@ -113,6 +139,7 @@ function openCandidateSearch(link, name) {
         clearTimeout(searchTimeout);
 
         if (boardMode) {
+            refreshAfterAssignment(search);
             setBoardSearch(search, name, boardRole);
         } else {
             search.focus();
@@ -262,8 +289,8 @@ function renderReviewers(reviewers) {
 }
 
 // Пересчитывает список без перезагрузки страницы.
-async function updateReviewers() {
-    if (boardMode) {
+async function updateReviewers(tagsEdited = true) {
+    if (boardMode && tagsEdited) {
         tagsChanged = true;
         results.querySelectorAll('button').forEach(button => button.disabled = true);
         document.getElementById('save-status').textContent = 'Подтвердите изменения перед назначением.';
