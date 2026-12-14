@@ -270,19 +270,32 @@ class VestnikTagsHandler extends Handler
             ['contexts' => ['backend']]
         );
 
+        // Используем ту же формулу для предложений, сохранённых до обновления.
+        foreach ($suggestedTags as $index => $tag) {
+            if (!isset($tag['fieldRatings'])) {
+                $suggestedTags[$index] = array_replace($tag, TagSuggester::calculateScores(
+                    $tag['fieldScores'] ?? [],
+                    (int) ($tag['frequency'] ?? 0)
+                ));
+            }
+        }
+
         // Источники совпадений и баллы предложенных тегов.
         $tagSources = array_column($suggestedTags, 'sources', 'id');
         $tagScores = array_column($suggestedTags, 'score', 'id');
+        $tagRatings = array_column($suggestedTags, 'fieldRatings', 'id');
+        $tagPercents = array_column($suggestedTags, 'relevancePercent', 'id');
 
         $fieldNames = [
             'title' => 'Название',
-            'abstract' => 'Аннотация',
             'keywords' => 'Ключевые слова',
+            'abstract' => 'Аннотация',
             'fullText' => 'Полный текст',
         ];
 
         // Отображаем предложенные теги в порядке значимости.
-        $tagOrder = array_flip($suggestedIds);
+        usort($suggestedTags, [TagSuggester::class, 'compareScores']);
+        $tagOrder = array_flip(array_column($suggestedTags, 'id'));
 
         usort($tags, function ($a, $b) use ($tagOrder) {
             return ($tagOrder[$a['id']] ?? PHP_INT_MAX)
@@ -311,6 +324,8 @@ class VestnikTagsHandler extends Handler
                 . '/js/reviewerSuggestions.js',
             'tagSources' => $tagSources,
             'tagScores' => $tagScores,
+            'tagRatings' => $tagRatings,
+            'tagPercents' => $tagPercents,
             'fieldNames' => $fieldNames,
         ]);
 

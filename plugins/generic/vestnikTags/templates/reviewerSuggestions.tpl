@@ -77,10 +77,8 @@
     {if !$boardMode}<p>Используются подтверждённые теги статьи. При необходимости их можно уточнить.</p>{/if}
     
     <p class="tag-score-description">
-        Баллы отражают значимость тега в статье:
-        название — 5, ключевые слова — 4, аннотация — 3,
-        полный текст — до 3 баллов в зависимости от частоты упоминаний.
-        Максимум — 15 баллов.
+        Оценка релевантности рассчитана на основе эвристик,
+        не является вероятностью и требует ручной проверки.
     </p>
 
     <form method="post" id="tag-form">
@@ -110,7 +108,7 @@
 
                             {if isset($tagScores[$tag.id])}
                                 <span class="tag-score">
-                                    {$tagScores[$tag.id]}/15
+                                    {$tagPercents[$tag.id]}%
                                 </span>
 
                                 {if $tagScores[$tag.id] >= 8}
@@ -133,6 +131,12 @@
                         {if isset($tagSources[$tag.id])}
 
                             <div class="tag-sources">
+                                {foreach from=$fieldNames key=field item=fieldName}
+                                    <div>{$fieldName|escape}: <strong>{$tagRatings[$tag.id][$field]}/5</strong></div>
+                                {/foreach}
+                            </div>
+                            <details class="tag-sources">
+                                <summary>Совпадения</summary>
                                 {foreach from=$tagSources[$tag.id] item=source}
 
                                     <div>
@@ -147,7 +151,7 @@
                                     </div>
 
                                 {/foreach}
-                            </div>
+                            </details>
 
                         {else}
 

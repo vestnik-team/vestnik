@@ -134,6 +134,68 @@ class TagSuggesterTest extends TestCase
         );
     }
 
+    // Проверяем все границы шкалы полного текста и округление процентов.
+    public function testFullTextRatings(): void
+    {
+        foreach ([0, 1, 2, 3, 4, 4, 5, 5] as $frequency => $rating) {
+            $result = TagSuggester::calculateScores([], $frequency);
+            self::assertSame($rating, $result['fieldRatings']['fullText']);
+            self::assertSame($rating * 4, $result['relevancePercent']);
+        }
+    }
+
+    public function testWeightedScores(): void
+    {
+        $title = TagSuggester::calculateScores(['title' => true], 0);
+        $text = TagSuggester::calculateScores([], 6);
+        self::assertSame(33, $title['relevancePercent']);
+        self::assertSame(20, $text['relevancePercent']);
+        self::assertGreaterThan($text['score'], $title['score']);
+
+        // Старые fieldScores тоже подходят для пересчёта.
+        $combined = TagSuggester::calculateScores(
+            ['title' => 0, 'keywords' => 4, 'abstract' => 3, 'fullText' => 0],
+            1
+        );
+        self::assertSame([
+            'title' => 0, 'keywords' => 5, 'abstract' => 5, 'fullText' => 1,
+        ], $combined['fieldRatings']);
+        self::assertSame(51, $combined['relevancePercent']);
+
+        $max = TagSuggester::calculateScores([
+            'title' => true, 'abstract' => true, 'keywords' => true,
+        ], 6);
+        self::assertSame(100, $max['relevancePercent']);
+    }
+
+    // Синонимы и варианты совпадения не увеличивают оценку метаданных.
+    public function testRatingsWithSynonymsAndFullText(): void
+    {
+        $result = $this->createSuggester()->suggestTags(
+            ['ru' => 'Машинное обучение', 'en' => 'ML machine learning'],
+            [],
+            [],
+            ['ML. Machine learning.']
+        );
+        $tag = array_column($result, null, 'id')['machine_learning'];
+        self::assertSame(2, $tag['frequency']);
+        self::assertSame([
+            'title' => 5, 'keywords' => 0, 'abstract' => 0, 'fullText' => 2,
+        ], $tag['fieldRatings']);
+        self::assertSame(41, $tag['relevancePercent']);
+    }
+
+    public function testMinimumScoreForFullTextOnly(): void
+    {
+        $suggester = $this->createSuggester();
+        $result = $suggester->suggestTags([], [], [], [str_repeat('ML. ', 5)]);
+        self::assertNotContains('machine_learning', array_column($result, 'id'));
+
+        $result = $suggester->suggestTags([], [], [], [str_repeat('ML. ', 6)]);
+        $tag = array_column($result, null, 'id')['machine_learning'];
+        self::assertSame(20, $tag['relevancePercent']);
+    }
+
     // Статья 5. Проверяем отсутствие совпадений со справочником.
     public function testArticleWithoutMatches(): void
     {
