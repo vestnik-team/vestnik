@@ -25,6 +25,7 @@ fi
 
 # Prepare the local config and volumes if this is the first run.
 sh start.sh
+docker compose exec -T --user www-data ojs php /opt/vestnik/docker/reset-admin-password.php --check
 backup=$(mktemp -d "${TMPDIR:-/tmp}/vestnik-reset.XXXXXXXX")
 docker compose stop conversion-poller ojs
 if ! dump_database "$backup" full || ! dump_files "$backup" || ! check_archives "$backup"; then
@@ -48,7 +49,10 @@ rollback() {
 
 printf 'Local backup created in %s.\n' "$backup"
 trap rollback INT TERM
-if ! restore_snapshot "$seed_dir" || ! sh start.sh; then
+# Apply local credentials before Apache starts. Rollback restores the original hash.
+if ! restore_snapshot "$seed_dir" ||
+    ! docker compose run --rm --no-deps -T --user www-data --entrypoint php ojs /opt/vestnik/docker/reset-admin-password.php ||
+    ! sh start.sh; then
     rollback
 fi
 if [[ "$seed_dir" == seed ]] && ! docker compose exec -T --user www-data ojs \
