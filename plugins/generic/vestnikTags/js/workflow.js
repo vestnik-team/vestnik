@@ -1,5 +1,6 @@
 // Добавляет кнопку подбора рецензентов в рабочий процесс статьи.
 (() => {
+    const boardMode = new URL(document.currentScript.src).searchParams.get('board') === '1';
     function addButton() {
         const submissionId = new URLSearchParams(location.search)
             .get('workflowSubmissionId');
@@ -10,7 +11,7 @@
 
         const nativeButton = [...document.querySelectorAll('button, a')]
             .find(element =>
-                element.textContent.trim() === 'Добавить рецензента'
+                (boardMode ? ['Назначить', 'Добавить участника', 'Назначить участника', 'Add Participant', 'Assign Participant'] : ['Добавить рецензента', 'Add Reviewer']).includes(element.textContent.trim())
             );
 
         if (!nativeButton) return;
@@ -19,7 +20,7 @@
 
         button.id = 'vestnik-reviewer-button';
         button.className = nativeButton.className;
-        button.textContent = 'Подбор рецензентов';
+        button.textContent = boardMode ? 'Подбор членов редколлегии' : 'Подбор рецензентов';
         button.style.marginRight = '10px';
 
         button.href = location.pathname.split('/dashboard/')[0]

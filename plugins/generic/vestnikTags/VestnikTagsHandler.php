@@ -15,6 +15,7 @@ use PKP\linkAction\LinkAction;
 use PKP\linkAction\request\AjaxModal;
 use PKP\controllers\grid\users\reviewer\PKPReviewerGridHandler;
 use APP\plugins\generic\vestnikTags\classes\TagSuggester;
+use APP\plugins\generic\vestnikTags\classes\BoardPool;
 use APP\plugins\generic\vestnikTags\classes\TagStorage;
 use APP\plugins\generic\vestnikTags\classes\ReviewerSuggester;
 use APP\plugins\generic\vestnikTags\classes\ArticleTextExtractor;
@@ -77,6 +78,21 @@ class VestnikTagsHandler extends Handler
             }
         }
 
+        $user = $request->getUser();
+        if (!$user) {
+            http_response_code(403);
+            return;
+        }
+        $boardMode = $user->hasRole([Role::ROLE_ID_MANAGER], $contextId)
+            || $user->hasRole([Role::ROLE_ID_SITE_ADMIN], 0);
+        if (!$boardMode && (!in_array((int) $user->getId(), BoardPool::memberIds($contextId), true)
+            || !BoardPool::assignments($contextId)
+                ->where('submission_id', $submissionId)
+                ->where('user_id', $user->getId())->exists())) {
+            http_response_code(403);
+            return;
+        }
+
         $publication = $submission->getCurrentPublication();
         $tags = $this->plugin->getTags($contextId);
         $allowedIds = array_column($tags, 'id');
@@ -91,10 +107,16 @@ class VestnikTagsHandler extends Handler
         $storage = new TagStorage();
         $reviewerSuggester = new ReviewerSuggester($tags);
 
-        $suggestedTags = [];
+        $suggestedTags = $storage->getSuggestedTags($submissionId);
+        $confirmedTags = $storage->getConfirmedTags($submissionId);
+        $waitingForTags = !$boardMode && $confirmedTags === null;
+        if ($waitingForTags && $request->isPost()) {
+            http_response_code(403);
+            return;
+        }
 
         // При изменении галочек повторно не анализируем файлы.
-        if (!$request->isPost() || $action !== 'preview') {
+        if ($boardMode && (!$request->isPost() || $action === 'suggest' || $action === 'confirm')) {
             $articleTexts = $this->getArticleTexts($submissionId);
 
             $suggestedTags = $suggester->suggestTags(
@@ -108,6 +130,10 @@ class VestnikTagsHandler extends Handler
         // Обработка сохранения и предварительного подбора.
         if ($request->isPost()) {
             if ($action === 'suggest') {
+                if (!$boardMode) {
+                    http_response_code(403);
+                    return;
+                }
                 $storage->saveSuggestedTags($submissionId, $suggestedTags);
                 http_response_code(204);
                 return;
@@ -134,7 +160,8 @@ class VestnikTagsHandler extends Handler
                     $reviewerSuggester->suggestReviewers(
                         $contextId,
                         $submissionId,
-                        $selectedTags
+                        $selectedTags,
+                        $boardMode
                     ),
                     JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
                 );
@@ -142,7 +169,9 @@ class VestnikTagsHandler extends Handler
                 return;
             }
 
-            $storage->saveSuggestedTags($submissionId, $suggestedTags);
+            if ($boardMode) {
+                $storage->saveSuggestedTags($submissionId, $suggestedTags);
+            }
 
             $storage->saveConfirmedTags(
                 $submissionId,
@@ -161,19 +190,20 @@ class VestnikTagsHandler extends Handler
         $confirmedTags = $storage->getConfirmedTags($submissionId);
 
         $effectiveTags = array_values(array_intersect(
-            $confirmedTags ?? $suggestedIds,
+            $confirmedTags ?? ($boardMode ? $suggestedIds : []),
             $allowedIds
         ));
 
         $visibleIds = array_unique(array_merge(
-            $suggestedIds,
+            $boardMode ? $suggestedIds : [],
             $confirmedTags ?? []
         ));
 
-        $reviewers = $reviewerSuggester->suggestReviewers(
+        $reviewers = $waitingForTags ? [] : $reviewerSuggester->suggestReviewers(
             $contextId,
             $submissionId,
-            $effectiveTags
+            $effectiveTags,
+            $boardMode
         );
 
         // Получаем текущий раунд рецензирования.
@@ -184,8 +214,28 @@ class VestnikTagsHandler extends Handler
 
         $inviteAction = null;
 
-        // Штатная форма назначения доступна при наличии раунда.
-        if ($reviewRound) {
+        // Секретарь открывает штатное окно назначения участника,
+        // а член редколлегии — штатное окно приглашения рецензента.
+        if ($boardMode && $confirmedTags !== null) {
+            $url = $request->getDispatcher()->url(
+                $request,
+                Application::ROUTE_COMPONENT,
+                $context->getPath(),
+                'grid.users.stageParticipant.StageParticipantGridHandler',
+                'addParticipant',
+                null,
+                [
+                    'submissionId' => $submissionId,
+                    'stageId' => $stageId,
+                ]
+            );
+
+            $inviteAction = new LinkAction(
+                'assignBoardMember',
+                new AjaxModal($url, 'Назначить члена редколлегии'),
+                'Назначить члена редколлегии'
+            );
+        } elseif (!$boardMode && !$waitingForTags && $reviewRound) {
             $url = $request->getDispatcher()->url(
                 $request,
                 Application::ROUTE_COMPONENT,
@@ -240,7 +290,10 @@ class VestnikTagsHandler extends Handler
         });
 
         $templateMgr->assign([
-            'pageTitleTranslated' => 'Подбор рецензентов',
+            'pageTitleTranslated' => $boardMode ? 'Подбор членов редколлегии' : 'Подбор рецензентов',
+            'boardMode' => $boardMode,
+            'waitingForTags' => $waitingForTags,
+            'hasConfirmedTags' => $confirmedTags !== null,
             'submissionId' => $submissionId,
             'articleTitle' => $publication->getLocalizedData('title'),
             'tags' => $tags,
@@ -250,8 +303,7 @@ class VestnikTagsHandler extends Handler
                 $reviewers,
                 JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
             ),
-            'needsSave' => $storage->getSuggestedTags($submissionId) !== $suggestedTags
-                || $suggestedTags === [],
+            'needsSave' => $boardMode && $storage->getSuggestedTags($submissionId) !== $suggestedTags,
             'csrfToken' => $request->getSession()->token(),
             'inviteAction' => $inviteAction,
             'scriptUrl' => $request->getBaseUrl() . '/'

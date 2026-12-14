@@ -39,6 +39,11 @@ class VestnikTagsPlugin extends GenericPlugin
             return Hook::ABORT;
         }
 
+        if ($args[0] === 'vestnikTagsBoardQueue') {
+            $handler = new BoardQueueHandler($this);
+            return Hook::ABORT;
+        }
+
         if ($args[0] === 'vestnikTagsCatalog') {
             $handler = new CatalogHandler($this);
 
@@ -104,11 +109,18 @@ class VestnikTagsPlugin extends GenericPlugin
             return Hook::CONTINUE;
         }
 
+        $context = $request->getContext();
+        $user = $request->getUser();
+        if (!$context || !$user) return Hook::CONTINUE;
+        $boardMode = $user->hasRole([Role::ROLE_ID_MANAGER], $context->getId())
+            || $user->hasRole([Role::ROLE_ID_SITE_ADMIN], 0);
+        if (!$boardMode && !$user->hasRole([Role::ROLE_ID_SUB_EDITOR], $context->getId())) return Hook::CONTINUE;
+
         $templateMgr->addJavaScript(
             'vestnikReviewerButton',
             $request->getBaseUrl() . '/'
                 . $this->getPluginPath()
-                . '/js/workflow.js',
+                . '/js/workflow.js?board=' . (int) $boardMode,
             ['contexts' => ['backend']]
         );
 
@@ -143,12 +155,15 @@ class VestnikTagsPlugin extends GenericPlugin
             'index'
         );
 
+        $queueUrl = $request->getDispatcher()->url($request, Application::ROUTE_PAGE,
+            $context->getPath(), 'vestnikTagsBoardQueue', 'index');
+
         $templateMgr->addJavaScript(
             'vestnikCatalogMenu',
             $request->getBaseUrl() . '/'
                 . $this->getPluginPath()
                 . '/js/catalogMenu.js?catalogUrl='
-                . rawurlencode($catalogUrl),
+                . rawurlencode($catalogUrl) . '&queueUrl=' . rawurlencode($queueUrl),
             ['contexts' => ['backend']]
         );
 

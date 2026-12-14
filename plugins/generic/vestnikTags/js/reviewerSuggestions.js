@@ -15,14 +15,179 @@ const tagNames = Object.fromEntries(
 const invite = document.getElementById('native-invite');
 const inviteStatus = document.getElementById('invite-status');
 
+const boardMode = results.dataset.boardMode === '1';
 let previewRequest = 0;
+let tagsChanged = false;
+
+// Ищет поле поиска в открытом штатном окне OJS.
+function findCandidateSearch() {
+    if (!boardMode) {
+        return document.querySelector(
+            '#advancedReviewerSearch input[type="search"], ' +
+            '#advancedReviewerSearch input[placeholder="Найти"]'
+        );
+    }
+
+    const dialogs = [...document.querySelectorAll(
+        '.ui-dialog-content, [role="dialog"]'
+    )].filter(dialog => dialog.getClientRects().length);
+
+    for (const dialog of dialogs.reverse()) {
+        const search = [...dialog.querySelectorAll(
+            'input[type="search"], input[name="searchText"], ' +
+            'input[name="searchPhrase"], input[name="search"], ' +
+            'input[name="searchName"], input[name="searchTerm"], ' +
+            'input[name="userName"], input[name="username"], ' +
+            'input[type="text"]'
+        )].find(input => {
+            if (input.disabled || input.readOnly || !input.getClientRects().length) {
+                return false;
+            }
+
+            return input.type === 'search'
+                || /search|поиск|найти|искать|username|имя пользователя/i.test([
+                    input.name, input.id, input.placeholder,
+                    input.getAttribute('aria-label'),
+                    ...[...(input.labels || [])].map(label => label.textContent)
+                ].join(' '));
+        });
+
+        if (search) return search;
+    }
+
+    return null;
+}
+
+// Находим нужную роль по названию, а не по позиции в выпадающем списке.
+function findBoardRole(search) {
+    const scope = search.closest('.ui-dialog-content, [role="dialog"]');
+    if (!scope) return null;
+
+    for (const role of scope.querySelectorAll('select')) {
+        if (role.disabled || !role.getClientRects().length) continue;
+
+        const option = [...role.options].find(option =>
+            !option.disabled && /^(член редколлегии|editorial board member|section editor)$/i
+                .test(option.textContent.trim().replace(/\s+/g, ' '))
+        );
+
+        if (option) return { role, option };
+    }
+
+    return null;
+}
+
+// Заполняем оба фильтра до события change: OJS может сразу запустить поиск.
+function setBoardSearch(search, name, boardRole) {
+    const { role, option } = boardRole;
+    const roleChanged = role.value !== option.value;
+    role.value = option.value;
+    search.value = name;
+
+    if (roleChanged) {
+        role.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    if (search.isConnected) {
+        search.focus();
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+}
+
+// Общий автопоиск кандидата: роль (для редколлегии), имя, штатный поиск.
+let searchObserver = null;
+let searchTimeout = null;
+
+function openCandidateSearch(link, name) {
+    if (searchObserver) searchObserver.disconnect();
+    clearTimeout(searchTimeout);
+
+    const fillSearch = () => {
+        let search = findCandidateSearch();
+        if (!search) return;
+
+        const boardRole = boardMode ? findBoardRole(search) : null;
+        if (boardMode && !boardRole) return;
+
+        searchObserver.disconnect();
+        clearTimeout(searchTimeout);
+
+        if (boardMode) {
+            setBoardSearch(search, name, boardRole);
+        } else {
+            search.focus();
+            search.value = name;
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+
+        setTimeout(() => {
+            if (boardMode) {
+                // Смена роли может перерисовать штатную форму поиска.
+                const currentSearch = findCandidateSearch();
+                if (!currentSearch) return;
+                const currentRole = findBoardRole(currentSearch);
+                if (!currentRole) return;
+
+                if (currentSearch !== search || currentSearch.value !== name ||
+                    currentRole.role.value !== currentRole.option.value) {
+                    setBoardSearch(currentSearch, name, currentRole);
+                }
+                search = currentSearch;
+            }
+
+            if (!search.isConnected) return;
+
+            if (boardMode) {
+                // Нажимаем только кнопку поиска, не кнопку назначения.
+                const scope = search.closest('form') ||
+                    search.closest('.ui-dialog-content, [role="dialog"]');
+
+                const searchButton = scope && [...scope.querySelectorAll(
+                    'button, input[type="submit"], input[type="button"], a'
+                )].find(button => (
+                    !button.disabled && button.getClientRects().length &&
+                    [button.textContent, button.value, button.title,
+                        button.getAttribute('aria-label')].some(label =>
+                        /^(найти|поиск|искать|search|find|filter|фильтровать|применить фильтр)$/i
+                            .test((label || '').trim())
+                    )
+                ));
+
+                if (searchButton) {
+                    searchButton.click();
+                    return;
+                }
+            }
+
+            // Как в существующем подборе рецензентов.
+            search.dispatchEvent(new KeyboardEvent('keyup', {
+                key: 'Enter',
+                code: 'Enter',
+                keyCode: 13,
+                which: 13,
+                bubbles: true,
+                cancelable: true
+            }));
+        }, 300);
+    };
+
+    searchObserver = new MutationObserver(fillSearch);
+    searchObserver.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+
+    searchTimeout = setTimeout(() => searchObserver.disconnect(), 10000);
+    link.click();
+    fillSearch();
+}
 
 // Выводит список рекомендованных рецензентов.
 function renderReviewers(reviewers) {
     results.replaceChildren();
 
     if (!reviewers.length) {
-        results.textContent = 'Подходящие рецензенты не найдены';
+        results.textContent = boardMode ? 'Подходящие члены редколлегии не найдены' : 'Подходящие рецензенты не найдены';
         return;
     }
 
@@ -34,11 +199,11 @@ function renderReviewers(reviewers) {
     const header = table.insertRow();
 
     [
-        'Рецензент',
+        boardMode ? 'Член редколлегии' : 'Рецензент',
         'Организация',
         'Совпавшие теги',
         'Совпадений',
-        'Загрузка',
+        boardMode ? 'Активные статьи' : 'Загрузка',
         'Действие'
     ].forEach(title => {
         const cell = document.createElement('th');
@@ -71,52 +236,20 @@ function renderReviewers(reviewers) {
 
             button.type = 'button';
             button.className = 'pkpButton';
-            button.textContent = 'Пригласить';
+            button.textContent = boardMode ? 'Назначить' : 'Пригласить';
+            button.disabled = boardMode && tagsChanged;
 
             button.addEventListener('click', () => {
                 const link = invite.querySelector('a');
                 if (!link) return;
 
-                inviteStatus.textContent =
-                    'Выбран рецензент: ' + reviewer.name;
+                if (boardMode && tagsChanged) return;
 
-                const observer = new MutationObserver(() => {
-                    const search = document.querySelector(
-                        '#advancedReviewerSearch input[type="search"], ' +
-                        '#advancedReviewerSearch input[placeholder="Найти"]'
-                    );
+                inviteStatus.textContent = (boardMode
+                    ? 'Выбран член редколлегии: '
+                    : 'Выбран рецензент: ') + reviewer.name;
 
-                    if (!search) return;
-
-                    observer.disconnect();
-
-                    search.focus();
-                    search.value = reviewer.name;
-
-                    search.dispatchEvent(new Event('input', {
-                        bubbles: true
-                    }));
-
-                    setTimeout(() => {
-                        search.dispatchEvent(new KeyboardEvent('keyup', {
-                            key: 'Enter',
-                            code: 'Enter',
-                            keyCode: 13,
-                            which: 13,
-                            bubbles: true,
-                            cancelable: true
-                        }));
-                    }, 300);
-                });
-
-                observer.observe(document.body, {
-                    childList: true,
-                    subtree: true
-                });
-
-                setTimeout(() => observer.disconnect(), 10000);
-
-                link.click();
+                openCandidateSearch(link, reviewer.name);
             });
 
             actionCell.append(button);
@@ -130,6 +263,11 @@ function renderReviewers(reviewers) {
 
 // Пересчитывает список без перезагрузки страницы.
 async function updateReviewers() {
+    if (boardMode) {
+        tagsChanged = true;
+        results.querySelectorAll('button').forEach(button => button.disabled = true);
+        document.getElementById('save-status').textContent = 'Подтвердите изменения перед назначением.';
+    }
     const requestId = ++previewRequest;
     const data = new FormData(form);
 
@@ -150,7 +288,7 @@ async function updateReviewers() {
         }
     } catch {
         if (requestId === previewRequest) {
-            results.textContent = 'Не удалось обновить список рецензентов';
+            results.textContent = 'Не удалось обновить список кандидатов';
         }
     }
 }
@@ -202,9 +340,9 @@ async function saveSuggestions() {
 
         if (response.status !== 204) throw new Error();
 
-        status.textContent = 'Предложенные теги сохранены';
+        if (!tagsChanged) status.textContent = 'Предложенные теги сохранены';
     } catch {
-        status.textContent = 'Не удалось сохранить предложенные теги';
+        if (!tagsChanged) status.textContent = 'Не удалось сохранить предложенные теги';
     }
 }
 
