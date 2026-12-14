@@ -16,9 +16,16 @@ fi
     fi
 )
 
-if [ ! -e .env ]; then
+# Git leaves the development .env in place when switching from main.
+env_file=.env
+if [ -f release/.env ] || { [ -f .env ] && grep -q '^OJS_BASE_URL=' .env && ! grep -q '^OJS_TEST_PASSWORD=' .env; }; then
+    env_file=release/.env
+    mkdir -p release
+fi
+
+if [ ! -e "$env_file" ]; then
     umask 077
-    tmp=$(mktemp .env.tmp.XXXXXX)
+    tmp=$(mktemp "$env_file.tmp.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
     while IFS= read -r line; do
         case "$line" in
@@ -26,12 +33,12 @@ if [ ! -e .env ]; then
         esac
         printf '%s\n' "$line"
     done < .env.example > "$tmp"
-    ln "$tmp" .env
-    echo 'Пароли сохранены в .env'
+    ln "$tmp" "$env_file"
 fi
+printf 'Настройки и пароли релиза → %s\n' "$env_file"
 
-docker compose up -d --build --wait --wait-timeout 420
-url=$(docker compose exec -T ojs printenv OJS_BASE_URL)
+docker compose --env-file "$env_file" up -d --build --wait --wait-timeout 420
+url=$(docker compose --env-file "$env_file" exec -T ojs printenv OJS_BASE_URL)
 curl --noproxy '*' -fsSL --max-time 30 -b currentLocale=ru -o /dev/null "$url/vestnik-it/ru"
 printf '\nЖурнал → %s/vestnik-it/ru\n' "$url"
-printf 'Почта → http://%s\n' "$(docker compose port mailpit 8025)"
+printf 'Почта → http://%s\n' "$(docker compose --env-file "$env_file" port mailpit 8025)"
