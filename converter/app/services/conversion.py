@@ -15,7 +15,7 @@ from app.models import ArticleMetadata, PublicationDetails
 from app.services import jats
 from app.services.docx import DocxContentError, pandoc_nodes, prepare_docx_ast
 from app.services.errors import ConversionError
-from app.services.latex import latex_for_pandoc, read_tex, unpack_latex_project
+from app.services.latex import aux_has_citations, latex_for_pandoc, read_tex, unpack_latex_project
 
 
 STORAGE_DIR = Path(settings.storage_dir).resolve()
@@ -244,8 +244,12 @@ def compile_pdf(entry: Path, tex_root: Path, work: Path, result_dir: Path, log_f
         compile_step(["biber", "--validate-datamodel", "article"])
         compile_step(latex)
     elif aux.is_file() and r"\bibdata{" in aux.read_text(encoding="utf-8", errors="replace"):
-        compile_step(["bibtex", "article"])
-        compile_step(latex)
+        if aux_has_citations(aux):
+            compile_step(["bibtex", "article"])
+            compile_step(latex)
+        else:
+            with log_file.open("a", encoding="utf-8") as log:
+                log.write("WARNING: Библиография подключена, но цитат нет. Запуск BibTeX пропущен.\n")
     compile_step(latex)
     compile_step(["xdvipdfmx", "-o", "article.pdf", "article.xdv"])
     pdf = cwd / "article.pdf"

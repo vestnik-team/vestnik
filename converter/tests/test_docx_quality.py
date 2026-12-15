@@ -1,6 +1,7 @@
 import io
 import json
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -106,7 +107,7 @@ $$z_i = w_i$$
 
 $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
 + \alpha Z + \sum_{i=1}^{n} x_i + \begin{pmatrix} a&b\\c&d \end{pmatrix}
-+ \overline{x} + x_{\text{скорость}}$$
++ \overline{x} + x_{\text{скорость}} + \binom{n}{k}$$
 
 ![Схема / Diagram](sample.tiff){width=8in}
 
@@ -142,6 +143,7 @@ $$\frac{a_1}{b^2} + \sqrt{x^2} + \sqrt[3]{y}
                     r"\begin{pmatrix}",
                     r"\overline{x}",
                     r"\text{скорость}",
+                    r"\binom{n}{k}",
                 ):
                     with self.subTest(formula=formula):
                         self.assertIn(formula, tex)
@@ -375,6 +377,17 @@ Abstract text.
             self.assertNotIn("хх-хх", tex)
             self.assertNotIn("Исправления вносить", tex)
             self.assertNotIn("Missing character:", Path(result["log_path"]).read_text(encoding="utf-8"))
+            if shutil.which("pdftotext"):
+                page = subprocess.check_output(
+                    ["pdftotext", "-f", "1", "-l", "1", "-bbox", result["pdf_path"], "-"],
+                )
+                layout = ElementTree.fromstring(page)
+                words = list(layout.iter("{http://www.w3.org/1999/xhtml}word"))
+                footnote = next(word for word in words if word.text == "сноски.")
+                copyright_mark = next(word for word in words if word.text == "©")
+                issn = next(word for word in words if word.text == "ISSN")
+                self.assertLess(float(footnote.attrib["yMax"]), float(copyright_mark.attrib["yMin"]))
+                self.assertLess(float(copyright_mark.attrib["yMax"]), float(issn.attrib["yMin"]))
 
 
 if __name__ == "__main__":
