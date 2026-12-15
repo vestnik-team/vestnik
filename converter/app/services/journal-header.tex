@@ -21,7 +21,6 @@
 \newcommand{\vestnikissueEN}{}
 \newcommand{\vestnikauthors}{}
 \newcommand{\vestnikshorttitle}{}
-\newcommand{\vestnikcopyrightlift}{30pt}
 \newcommand{\vestnikIssue}[4]{%
   \renewcommand{\vestnikyear}{#1}%
   \renewcommand{\vestnikissueRU}{.\space #1. Том~#2, №~#3}%
@@ -47,12 +46,13 @@
 }
 \newcommand{\vestnikFirstFooter}{%
   \parbox[t]{\textwidth}{%
-    \noindent
     \ifx\vestnikyear\empty\else
-      \makebox[0pt][l]{\raisebox{\vestnikcopyrightlift}[0pt][0pt]{%
-        \vestnikSans\fontsize{9}{11}\selectfont © \vestnikauthors, \vestnikyear}}%
+      {\raggedright\vestnikSans\fontsize{9}{11}\selectfont
+        \noindent © \vestnikauthors, \vestnikyear\par}%
+      \vspace{4pt}%
     \fi
-    \ifodd\value{page}\vestnikFooter{\raggedleft}\else\vestnikFooter{\raggedright}\fi
+    \ifodd\value{page}\raggedleft\else\raggedright\fi
+    \vestnikFooterText\par
   }%
 }
 \newcommand{\vestnikHead}[1]{\vestnikSans\fontsize{9}{11}\selectfont #1}

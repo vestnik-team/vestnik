@@ -130,12 +130,6 @@ def running_author(block: dict) -> str:
     return name
 
 
-def has_footnote(node) -> bool:
-    if isinstance(node, list):
-        return any(has_footnote(child) for child in node)
-    return isinstance(node, dict) and (node["t"] == "Note" or has_footnote(node.get("c")))
-
-
 def masthead(blocks: list[dict]) -> tuple[list[dict], list[dict]]:
     end_of_authors = 1
     while end_of_authors < len(blocks) and is_bold_paragraph(blocks[end_of_authors]):
@@ -331,8 +325,6 @@ def apply_journal_layout(
             rf"\vestnikIssue{{{publication.year}}}{{{publication.volume}}}"
             rf"{{{publication.issue}}}{{{publication.first_page}}}"
         ))
-        if has_footnote(blocks[:primary_end]):
-            setup.append(raw(r"\renewcommand{\vestnikcopyrightlift}{60pt}"))
     output = [*setup, marks, *wrap("vestnikIdentification", identification), *front]
     output.extend(summary(blocks[first_abstract:primary_end]))
     if second_title is not None:
