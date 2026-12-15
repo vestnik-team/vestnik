@@ -19,16 +19,18 @@ class ReviewerSuggester
     public function suggestReviewers(
         int $contextId,
         int $submissionId,
-        array $articleTags
+        array $articleTags,
+        bool $board = false
     ): array {
-        $excludedIds = $this->getExcludedIds($submissionId);
-        $load = $this->getReviewerLoad();
+        $excludedIds = $this->getExcludedIds($contextId, $submissionId, $board);
+        $load = $board ? $this->getBoardLoad($contextId) : $this->getReviewerLoad();
 
         $reviewers = Repo::user()->getCollector()
             ->filterByContextIds([$contextId])
-            ->filterByRoleIds([Role::ROLE_ID_REVIEWER])
+            ->filterByRoleIds([$board ? Role::ROLE_ID_SUB_EDITOR : Role::ROLE_ID_REVIEWER])
             ->getMany();
 
+        $boardIds = $board ? BoardPool::memberIds($contextId) : [];
         $people = [];
         $affiliations = [];
 
@@ -37,6 +39,7 @@ class ReviewerSuggester
 
             if (
                 in_array($id, $excludedIds, true) ||
+                ($board && !in_array($id, $boardIds, true)) ||
                 $user->getData('disabled')
             ) {
                 continue;
@@ -70,6 +73,17 @@ class ReviewerSuggester
         return $result;
     }
 
+    private function getBoardLoad(int $contextId): array
+    {
+        return BoardPool::assignments($contextId)
+            ->join('submissions as s', 's.submission_id', '=', 'stage_assignments.submission_id')
+            ->where('s.context_id', $contextId)
+            ->where('s.status', 1)
+            ->selectRaw('stage_assignments.user_id, COUNT(DISTINCT s.submission_id) AS total')
+            ->groupBy('stage_assignments.user_id')
+            ->pluck('total', 'stage_assignments.user_id')->all();
+    }
+
     // Получает текущую загрузку каждого рецензента.
     private function getReviewerLoad(): array
     {
@@ -87,8 +101,8 @@ class ReviewerSuggester
             ->all();
     }
 
-    // Получает ID авторов и уже назначавшихся рецензентов статьи.
-    private function getExcludedIds(int $submissionId): array
+    // Получает ID авторов и уже назначавшихся участников статьи.
+    private function getExcludedIds(int $contextId, int $submissionId, bool $board): array
     {
         $reviewerIds = DB::table('review_assignments')
             ->where('submission_id', $submissionId)
@@ -107,9 +121,13 @@ class ReviewerSuggester
             ->pluck('users.user_id')
             ->all();
 
+        $boardIds = $board ? BoardPool::assignments($contextId)
+            ->where('stage_assignments.submission_id', $submissionId)
+            ->pluck('stage_assignments.user_id')->all() : [];
+
         return array_values(array_unique(array_map(
             'intval',
-            array_merge($reviewerIds, $authorIds)
+            array_merge($reviewerIds, $authorIds, $boardIds)
         )));
     }
 }
