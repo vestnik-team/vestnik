@@ -2,6 +2,7 @@
     const catalogUrl = new URL(document.currentScript.src)
         .searchParams.get('catalogUrl');
 
+    const queueUrl = new URL(document.currentScript.src).searchParams.get('queueUrl');
     if (!catalogUrl) return;
 
     function addCatalogLink() {
@@ -23,6 +24,13 @@
         link.textContent = 'Справочник тегов';
 
         menuLink.after(link);
+        if (queueUrl) {
+            const queue = link.cloneNode();
+            queue.id = 'vestnik-board-queue-menu';
+            queue.href = queueUrl;
+            queue.textContent = 'Нераспределённые статьи';
+            link.after(queue);
+        }
     }
 
     function init() {
