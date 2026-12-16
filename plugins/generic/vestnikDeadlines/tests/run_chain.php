@@ -33,6 +33,7 @@ $app->getRequest()->setRouter($router);
 Locale::setLocale($context?->getPrimaryLocale() ?: 'ru');
 
 $plugin = new VestnikDeadlinesPlugin();
+$plugin->register('generic', 'plugins/generic/vestnikDeadlines');
 $settings = new DeadlineSettings($plugin);
 
 $reviewId = (int) (getenv('REVIEW_ID') ?: 1);

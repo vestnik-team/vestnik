@@ -12,3 +12,9 @@ msgstr "Контроль сроков рецензирования и цепоч
 
 msgid "plugins.generic.vestnikDeadlines.taskName"
 msgstr "Вестник: цепочка напоминаний рецензентам (7/14/21 дн.)"
+
+msgid "plugins.generic.vestnikDeadlines.editorNotice.subject"
+msgstr "Рецензент снят с материала: срок рецензирования истёк"
+
+msgid "plugins.generic.vestnikDeadlines.editorNotice.body"
+msgstr "<p>Рецензент {$reviewer} не ответил на приглашение в течение {$days} дн. Назначение на материал «{$title}» (№ {$submissionId}) снято автоматически, рецензенту отправлено уведомление об отмене.</p><p>Если рецензия по этому материалу по-прежнему нужна, назначьте другого рецензента.</p>"

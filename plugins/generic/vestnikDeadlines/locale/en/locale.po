@@ -12,3 +12,9 @@ msgstr "Review deadline tracking and automated reviewer reminders."
 
 msgid "plugins.generic.vestnikDeadlines.taskName"
 msgstr "Vestnik: reviewer reminder chain (7/14/21 days)"
+
+msgid "plugins.generic.vestnikDeadlines.editorNotice.subject"
+msgstr "Reviewer removed from submission: review deadline passed"
+
+msgid "plugins.generic.vestnikDeadlines.editorNotice.body"
+msgstr "<p>Reviewer {$reviewer} did not respond to the invitation within {$days} days. The assignment for the submission \"{$title}\" (#{$submissionId}) was withdrawn automatically and the reviewer was notified.</p><p>If a review is still needed, please assign another reviewer.</p>"

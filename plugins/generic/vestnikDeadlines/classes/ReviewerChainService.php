@@ -331,8 +331,8 @@ class ReviewerChainService
         $mailable
             ->sender($this->makeSenderUser($context, $locale), $locale)
             ->recipients([$editor])
-            ->subject($template?->getLocalizedData('subject', $locale) ?? 'Reviewer removed after deadline')
-            ->body($template?->getLocalizedData('body', $locale) ?? '');
+            ->subject(__('plugins.generic.vestnikDeadlines.editorNotice.subject', [], $locale))
+            ->body($this->editorNoticeBody($context, $submission, $reviewer, $locale));
 
         return $mailable;
     }
@@ -343,5 +343,17 @@ class ReviewerChainService
         $sender->setEmail((string) $context->getData('contactEmail'));
         $sender->setGivenName((string) $context->getData('contactName'), $locale);
         return $sender;
+    }
+
+    private function editorNoticeBody(Context $context, Submission $submission, User $reviewer, string $locale): string
+    {
+        $title = $submission->getCurrentPublication()?->getLocalizedTitle($locale) ?? '';
+
+        return __('plugins.generic.vestnikDeadlines.editorNotice.body', [
+            'reviewer' => htmlspecialchars((string) $reviewer->getFullName()),
+            'title' => htmlspecialchars((string) $title),
+            'submissionId' => (int) $submission->getId(),
+            'days' => $this->settings->getThresholds((int) $context->getId())[2],
+        ], $locale);
     }
 }
